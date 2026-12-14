@@ -6,11 +6,11 @@ export function Header() {
     <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <Link href="/" className="font-display text-2xl font-bold text-ink">ImHoq</Link>
-        <nav aria-label="Main" className="hidden items-center gap-7 text-[15px] xl:flex">
+        <nav aria-label="Main" className="hidden items-center gap-6 text-[15px] lg:flex">
           {nav.map(([label, href]) => <Link key={href} href={href} className="hover:text-ink">{label}</Link>)}
           <Link href="/dreamcatcher/login" className="btn !py-2 !px-5 text-sm">Student Login</Link>
         </nav>
-        <details className="relative xl:hidden">
+        <details className="relative lg:hidden">
           <summary className="cursor-pointer list-none rounded-full border-2 border-ink px-4 py-2 text-sm font-semibold text-ink">Menu</summary>
           <div className="absolute right-0 mt-3 grid w-64 gap-1 rounded-xl border border-line bg-white p-3 shadow-lg">
             {nav.map(([label, href]) => <Link key={href} href={href} className="rounded-lg px-3 py-2 hover:bg-mist">{label}</Link>)}
