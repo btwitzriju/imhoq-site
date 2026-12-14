@@ -1,5 +1,11 @@
 # Putting the site on Hostinger (MySQL, no Supabase)
 
+## Upload cleanly (important)
+GitHub uploads do not delete old files. Old leftovers can clash with the new code (for example an old `src/app/page.tsx` next to the new home page) and make the build fail or show a mixed site. Before uploading:
+1. In the repository, open the folders `src`, `public`, `database` and `supabase` (if present) one by one and delete each (the three dots menu > Delete directory > Commit).
+2. Then upload everything inside the new `imhoq-site` folder.
+3. If you already created the database before this update, run once in phpMyAdmin: `ALTER TABLE users MODIFY role ENUM('student','client','admin') NOT NULL DEFAULT 'student';`
+
 ## You can upgrade the live site first (soft launch)
 Upload this code to the same GitHub repository now. Hostinger rebuilds it. Until you add the database settings (DB_NAME, DB_USER, DB_PASSWORD), these parts stay hidden or show a friendly "opens soon" message, so nothing breaks:
 - the lead popup and the contact form (the page shows call and WhatsApp instead)
