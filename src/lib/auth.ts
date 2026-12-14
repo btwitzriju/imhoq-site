@@ -8,7 +8,7 @@ const COOKIE = "imhoq_session";
 const DAYS = 30;
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
-export type User = { id: number; email: string; full_name: string; phone: string | null; role: "student" | "admin"; student_no: string | null; avatar_path: string | null };
+export type User = { id: number; email: string; full_name: string; phone: string | null; role: "student" | "client" | "admin"; student_no: string | null; avatar_path: string | null };
 
 export const hashPassword = (p: string) => bcrypt.hash(p, 10);
 export const checkPassword = (p: string, h: string) => bcrypt.compare(p, h);
