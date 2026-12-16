@@ -1,0 +1,50 @@
+@import "tailwindcss";
+@theme {
+  --color-ink: #1c2033;
+  --color-ember: #f26b1d;
+  --color-gold: #d8a24f;
+  --color-mist: #fde3c9;
+  --color-line: #efcfb1;
+  --color-slate: #5a4a40;
+  --color-white: #fff8f1;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Figtree", system-ui, sans-serif;
+}
+body { background: #fff1e3; color: var(--color-slate); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--color-ember); outline-offset: 3px; }
+.btn { display: inline-block; border-radius: 999px; padding: .85rem 1.6rem; font-weight: 600; border: 2px solid var(--color-ink); color: var(--color-ink); transition: background .2s, color .2s; }
+.btn:hover { background: var(--color-ink); color: #fff; }
+.btn-primary { background: var(--color-ember); border-color: var(--color-ember); }
+.btn-primary:hover { background: var(--color-ink); border-color: var(--color-ink); }
+.btn-light { border-color: #fff; color: #fff; }
+.btn-light:hover { background: #fff; color: var(--color-ink); }
+
+/* Certificate */
+.cert{container-type:inline-size;width:100%;max-width:1000px;margin:0 auto;aspect-ratio:1.414;background:#fffaf2;border:1px solid #e8dcc8;position:relative;color:#1c2033;font-family:Figtree,system-ui,sans-serif}
+.cert::before{content:"";position:absolute;inset:2.2cqw;border:.5cqw solid #1c2033}
+.cert::after{content:"";position:absolute;inset:3.4cqw;border:.18cqw solid #d8a24f}
+.cert-in{position:absolute;inset:5.2cqw 7cqw 4.6cqw;display:flex;flex-direction:column;align-items:center;text-align:center}
+.cert-logo{height:7.6cqw;width:auto;display:block}
+.cert-t{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:5cqw;line-height:1.1;margin:1.6cqw 0 0;letter-spacing:.02em}
+.cert-s{font-size:1.8cqw;margin:1.2cqw 0 0;color:#5a4a40}
+.cert-n{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:4.8cqw;line-height:1.15;margin:1cqw 0 0;padding:0 3cqw .7cqw;border-bottom:.2cqw solid #d8a24f;color:#e0600f}
+.cert-c{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:3.2cqw;margin:.9cqw 0 0}
+.cert-f{margin-top:auto;width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:2cqw;font-size:1.6cqw}
+.cert-f>div{display:flex;flex-direction:column;align-items:center}
+.cert-sig{height:6cqw;display:flex;align-items:flex-end}
+.cert-sig img{max-height:6cqw;width:auto}
+.cert-line{width:100%;border-top:.15cqw solid #1c2033;padding-top:.6cqw;margin-top:.4cqw}
+.cert-seal{width:9cqw;height:9cqw}
+.cert-v{font-size:1.3cqw;color:#5a4a40;margin:1.2cqw 0 0}
+@media print{@page{size:A4 landscape;margin:0}header,footer,.no-print{display:none!important}body{background:#fff}.cert{max-width:none;border:0}}
+
+/* Student ID card */
+.idcard{max-width:430px;margin:0 auto;border:2px solid #1c2033;border-radius:16px;overflow:hidden;background:#fffaf2;color:#1c2033}
+.idcard-top{background:#1c2033;color:#fff;padding:12px 16px;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:20px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.idcard-top span{font-family:Figtree,system-ui,sans-serif;font-size:12px;font-weight:500;color:#d8a24f}
+.idcard-body{display:flex;gap:16px;padding:16px}
+.idcard-photo{width:96px;height:120px;border:2px solid #d8a24f;border-radius:8px;overflow:hidden;background:#fde3c9;display:grid;place-items:center;font-size:12px;flex:none}
+.idcard-photo img{width:100%;height:100%;object-fit:cover}
+.idcard-info{display:grid;gap:3px;align-content:start;font-size:14px}
+.idcard-name{font-family:Fraunces,Georgia,serif;font-size:20px;line-height:1.15;color:#e0600f}
+.idcard-foot{border-top:3px solid #f26b1d;padding:8px 16px;font-size:12px;text-align:center}
