@@ -13,7 +13,21 @@ const ICONS: Record<string, ReactNode> = {
 };
 
 // A banner at the top of each inner page: warm gradient, dreamcatcher web rings and a page icon.
-export function PageHead({ title, children, icon = "services" }: { title: string; children?: ReactNode; icon?: string }) {
+export function PageHead({ title, children, icon = "services", heroImage }: { title: string; children?: ReactNode; icon?: string; heroImage?: string }) {
+  if (heroImage) {
+    return (
+      <section className="mx-auto max-w-6xl px-6 pt-8 md:pt-10">
+        <h1 className="sr-only">{title}</h1>
+        {children && <p className="sr-only">{children}</p>}
+        <div className="hero-banner relative aspect-video overflow-hidden rounded-3xl shadow-xl ring-1 ring-black/10 md:aspect-[21/9]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={heroImage} alt={`${title} — ImHoq`} className="hero-banner-img absolute inset-0 h-full w-full object-cover" />
+          <div aria-hidden="true" className="hero-banner-shine pointer-events-none absolute inset-0" />
+          <div aria-hidden="true" className="hero-banner-glow pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full" />
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="relative overflow-hidden border-b border-line" style={{ background: "linear-gradient(100deg,#fde3c9 0%,#fdd6b0 55%,#fbc693 100%)" }}>
       <svg aria-hidden="true" className="pointer-events-none absolute -right-20 top-1/2 h-[440px] w-[440px] -translate-y-1/2 text-ink opacity-10" viewBox="0 0 200 200" fill="none" stroke="currentColor" strokeWidth="1.5">
