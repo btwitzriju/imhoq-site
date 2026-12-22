@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { query } from "@/lib/db";
 import { LEAD_STATUSES, LEAD_SOURCES, SERVICES, inr, dateStr, waChat } from "@/lib/crm";
-import { saveLead, deleteLeadCrm, convertLead } from "@/lib/crm-actions";
+import { saveLead, deleteLeadCrm, convertLead, importLeadsCsv } from "@/lib/crm-actions";
 import { ConfirmButton } from "@/components/confirm-button";
 import { CrmShell, Badge, Field, Options, Table, td, tr, inputCls, smallBtn, waBtn } from "@/components/crm-ui";
 export const dynamic = "force-dynamic";
@@ -13,7 +13,7 @@ type Lead = {
   customer_id: number | null; created_at: string; assignee: string | null;
 };
 
-export default async function Leads({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; edit?: string; saved?: string; err?: string }> }) {
+export default async function Leads({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; edit?: string; saved?: string; err?: string; msg?: string }> }) {
   const sp = await searchParams;
   const status = sp.status ?? "";
   const q = (sp.q ?? "").trim().slice(0, 60);
@@ -35,6 +35,22 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
   return (
     <CrmShell title="Leads" subtitle="Website enquiries and new business leads" saved={sp.saved} err={sp.err}>
       <p className="mt-2">Website enquiry and popup leads land here automatically. Students stay in <Link href="/admin/students" className="underline">Students</Link>; won leads become Customers.</p>
+      {sp.msg && (
+        <p role="status" className="no-print mt-4 rounded-xl bg-(--crm-soft) px-4 py-2.5 text-sm font-bold text-(--crm-accent)">{sp.msg.slice(0, 300)}</p>
+      )}
+      <details className="mt-6 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5">
+        <summary className="cursor-pointer text-lg font-extrabold text-(--crm-ink)">Import leads from CSV</summary>
+        <p className="mt-2 text-sm text-(--crm-dim)">
+          Google Business lead list CSV upload koro (Business Name ar Phone column thakte hobe). Duplicate phone skip hobe.
+          Prottek imported lead-er WhatsApp follow-up auto set hobe — kal theke protidin 30 jon kore.
+        </p>
+        <form action={importLeadsCsv} className="mt-4 flex flex-wrap items-end gap-3">
+          <Field label="CSV file">
+            <input name="csv" type="file" accept=".csv,text/csv" required className={inputCls} />
+          </Field>
+          <button className="btn btn-primary">Import leads</button>
+        </form>
+      </details>
       <form className="mt-4 flex flex-wrap gap-2">
         <input name="q" defaultValue={q} placeholder="Search name, phone, email, business" className="w-full max-w-sm rounded-xl border border-(--crm-border) bg-(--crm-surface) px-4 py-2.5 text-(--crm-ink)" />
         <select name="status" defaultValue={status} className="rounded-xl border border-(--crm-border) bg-(--crm-surface) px-3 py-2.5 text-(--crm-ink)">

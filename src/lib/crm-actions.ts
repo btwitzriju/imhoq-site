@@ -68,6 +68,109 @@ export async function convertLead(fd: FormData) {
   back(`/admin/crm/customers/${customerId}`);
 }
 
+// ---------------- lead CSV import ----------------
+// Minimal CSV parser: quoted fields, escaped "" quotes, commas/newlines in quotes, CRLF, BOM.
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [], field = "", inQuotes = false;
+  const s = text.replace(/^\uFEFF/, "");
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (inQuotes) {
+      if (c === '"') {
+        if (s[i + 1] === '"') { field += '"'; i++; } else inQuotes = false;
+      } else field += c;
+    } else if (c === '"') inQuotes = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && s[i + 1] === "\n") i++;
+      row.push(field); field = "";
+      if (row.some((v) => v.trim())) rows.push(row);
+      row = [];
+    } else field += c;
+  }
+  row.push(field);
+  if (row.some((v) => v.trim())) rows.push(row);
+  return rows;
+}
+const phoneKey = (p: string) => {
+  const d = p.replace(/\D/g, "");
+  return d.length >= 10 ? d.slice(-10) : d;
+};
+// Tomorrow in IST (UTC+5:30) as yyyy-mm-dd, plus extra days.
+function istDatePlus(days: number): string {
+  const ist = new Date(Date.now() + 5.5 * 60 * 60 * 1000 + days * 24 * 60 * 60 * 1000);
+  return ist.toISOString().slice(0, 10);
+}
+
+export async function importLeadsCsv(fd: FormData) {
+  await requireAdmin();
+  const file = fd.get("csv");
+  if (!(file instanceof File) || file.size === 0) err("/admin/crm/leads", "Choose a CSV file to import.");
+  if ((file as File).size > 2 * 1024 * 1024) err("/admin/crm/leads", "CSV file is too large (max 2 MB).");
+  const rows = parseCsv(await (file as File).text());
+  if (rows.length < 2) err("/admin/crm/leads", "CSV has no data rows.");
+  // Map columns by header name so both lead-list formats work:
+  // Block,Bazar,Business Name,Category,Phone,Email,Address,Website,Rating,Reviews
+  // and Priority,Business Name,Category,Phone,Block,Bazar,Address,Suggested Service,Source,Status,Notes
+  const norm = (h: string) => h.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const head = rows[0].map(norm);
+  const col = (...names: string[]) => {
+    for (const n of names) { const i = head.indexOf(norm(n)); if (i >= 0) return i; }
+    return -1;
+  };
+  const ci = {
+    block: col("Block"), bazar: col("Bazar"), name: col("Business Name", "Business", "Name"),
+    category: col("Category"), phone: col("Phone", "Contact", "Mobile"), email: col("Email"),
+    address: col("Address"), website: col("Website"), rating: col("Rating"), reviews: col("Reviews"),
+    service: col("Suggested Service", "Service", "Interest"), notes: col("Notes"),
+  };
+  if (ci.name < 0 || ci.phone < 0) err("/admin/crm/leads", "CSV needs Business Name and Phone columns.");
+  const get = (r: string[], i: number) => (i >= 0 ? (r[i] ?? "").trim() : "");
+
+  const existing = await query<{ phone: string | null }>(
+    "SELECT phone FROM leads WHERE phone IS NOT NULL AND phone <> ''"
+  );
+  const seen = new Set(existing.map((r) => phoneKey(r.phone ?? "")).filter(Boolean));
+
+  let imported = 0, skippedDuplicate = 0, skippedInvalid = 0;
+  for (const r of rows.slice(1, 2001)) {
+    const business = get(r, ci.name).slice(0, 160);
+    const phone = get(r, ci.phone).slice(0, 20);
+    const key = phoneKey(phone);
+    if (business.length < 2 || key.length < 10) { skippedInvalid++; continue; }
+    if (seen.has(key)) { skippedDuplicate++; continue; }
+    seen.add(key);
+    const block = get(r, ci.block), bazar = get(r, ci.bazar);
+    const source = `Google Business - ${block}${bazar ? `/${bazar}` : ""}`.slice(0, 120);
+    const noteParts = [
+      get(r, ci.category) && `Category: ${get(r, ci.category)}`,
+      get(r, ci.address) && `Address: ${get(r, ci.address)}`,
+      get(r, ci.website) && `Website: ${get(r, ci.website)}`,
+      get(r, ci.rating) && `Rating: ${get(r, ci.rating)}${get(r, ci.reviews) ? ` (${get(r, ci.reviews)} reviews)` : ""}`,
+      get(r, ci.notes),
+    ].filter(Boolean);
+    // Stagger outreach 30/day starting tomorrow IST.
+    const due = istDatePlus(1 + Math.floor(imported / 30));
+    const res = await run(
+      `INSERT INTO leads (name, email, phone, source, interest, message, status, notes, business_name, score, next_followup_on)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+      [
+        business.slice(0, 120), get(r, ci.email).toLowerCase().slice(0, 190) || null, phone,
+        source, "Website", null, "new", noteParts.join("\n").slice(0, 2000) || null,
+        business, "warm", due,
+      ]
+    );
+    await run(
+      "INSERT INTO crm_followups (lead_id, type, due_on, status, notes) VALUES (?, 'whatsapp', ?, 'pending', ?)",
+      [res.insertId, due, `WhatsApp outreach: ${business} (${phone})${block || bazar ? ` — ${block}/${bazar}` : ""}. Website offer message pathao.`]
+    );
+    imported++;
+  }
+  const msg = `Import done: ${imported} lead imported, ${skippedDuplicate} duplicate phone skipped, ${skippedInvalid} invalid row skipped. Follow-up set 30/day from tomorrow.`;
+  back("/admin/crm/leads", `msg=${encodeURIComponent(msg)}`);
+}
+
 // ---------------- customers ----------------
 export async function saveCustomer(fd: FormData) {
   await requireAdmin();
