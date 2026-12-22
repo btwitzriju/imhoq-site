@@ -25,17 +25,17 @@ export async function saveLead(_p: FormState, fd: FormData): Promise<FormState> 
   if (text(fd, "website")) return { ok: true, message: "Thank you!" }; // hidden spam trap
   const name = text(fd, "name", 120), email = text(fd, "email", 190).toLowerCase(), phone = text(fd, "phone", 20);
   if (name.length < 2) return fail("Please enter your name.");
-  if (!emailOk(email)) return fail("Please enter a valid email.");
+  if (email && !emailOk(email)) return fail("Please enter a valid email.");
   if (!phoneOk(phone)) return fail("Please enter a valid phone number.");
   if (tooManyAttempts("lead:" + (await ip()), 6)) return fail("Too many requests. Please try again later.");
   try {
-    await run("INSERT INTO leads (name, email, phone, source, interest, message) VALUES (?, ?, ?, ?, ?, ?)", [name, email, phone, text(fd, "source", 30) || "popup", text(fd, "interest", 120) || null, text(fd, "message", 1000) || null]);
+    await run("INSERT INTO leads (name, email, phone, source, interest, message) VALUES (?, ?, ?, ?, ?, ?)", [name, email || null, phone, text(fd, "source", 30) || "popup", text(fd, "interest", 120) || null, text(fd, "message", 1000) || null]);
   } catch (e) {
     console.error(e);
     return fail(`Sorry, we could not save your details. Please call ${(await getSettings()).phone}.`);
   }
   await notifyAdmin(`New ${text(fd, "source", 30) || "popup"} lead: ${name}`, `Name: ${name}\nPhone: ${phone}\nEmail: ${email}\nInterest: ${text(fd, "interest", 120) || "-"}\nMessage: ${text(fd, "message", 1000) || "-"}\n\nOpen the admin panel to follow up.`);
-  await notifyUser(email, "We received your details", `Hello ${name},\n\nThank you for contacting us. We received your details and will call or message you on ${phone} soon.`);
+  if (email) await notifyUser(email, "We received your details", `Hello ${name},\n\nThank you for contacting us. We received your details and will call or message you on ${phone} soon.`);
   return { ok: true, message: "Thank you! I will contact you soon." };
 }
 

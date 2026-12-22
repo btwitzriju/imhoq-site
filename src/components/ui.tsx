@@ -29,17 +29,17 @@ export function PageHead({ title, children, icon = "services", heroImage }: { ti
     );
   }
   return (
-    <section className="relative overflow-hidden border-b border-line" style={{ background: "linear-gradient(100deg,#fde3c9 0%,#fdd6b0 55%,#fbc693 100%)" }}>
+    <section className="relative overflow-hidden border-b border-line" style={{ background: "linear-gradient(100deg,#f3f4f6 0%,#e7f0ec 60%,#dcebe3 100%)" }}>
       <svg aria-hidden="true" className="pointer-events-none absolute -right-20 top-1/2 h-[440px] w-[440px] -translate-y-1/2 text-ink opacity-10" viewBox="0 0 200 200" fill="none" stroke="currentColor" strokeWidth="1.5">
         <circle cx="100" cy="100" r="90" /><circle cx="100" cy="100" r="66" /><circle cx="100" cy="100" r="42" /><circle cx="100" cy="100" r="18" />
         <path d="M100 10v180M10 100h180M36 36l128 128M164 36L36 164" />
       </svg>
-      <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-8 px-6 py-14 md:py-20">
+      <div className="fade-up relative mx-auto flex max-w-6xl items-center justify-between gap-8 px-6 py-14 md:py-20">
         <div>
           <h1 className="font-display text-4xl font-bold text-ink md:text-5xl">{title}</h1>
           {children && <p className="mt-4 max-w-2xl text-lg">{children}</p>}
         </div>
-        <svg aria-hidden="true" className="hidden h-28 w-28 shrink-0 text-ember md:block" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">{ICONS[icon] ?? ICONS.services}</svg>
+        <svg aria-hidden="true" className="hidden h-28 w-28 shrink-0 text-main md:block" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">{ICONS[icon] ?? ICONS.services}</svg>
       </div>
     </section>
   );
@@ -47,7 +47,7 @@ export function PageHead({ title, children, icon = "services", heroImage }: { ti
 export function Empty({ children }: { children: React.ReactNode }) {
   return <div className="rounded-2xl border-2 border-dashed border-line p-8 text-center">{children}</div>;
 }
-export const wrap = "mx-auto max-w-6xl px-6 py-16";
+export const wrap = "mx-auto max-w-6xl px-6 section";
 
 export async function AccountsSoon() {
   const s = await getSettings();
