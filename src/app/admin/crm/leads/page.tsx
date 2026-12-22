@@ -3,7 +3,7 @@ import { query } from "@/lib/db";
 import { LEAD_STATUSES, LEAD_SOURCES, SERVICES, inr, dateStr, waChat } from "@/lib/crm";
 import { saveLead, deleteLeadCrm, convertLead } from "@/lib/crm-actions";
 import { ConfirmButton } from "@/components/confirm-button";
-import { CrmShell, Badge, Field, Options, Table, td, tr, inputCls, smallBtn } from "@/components/crm-ui";
+import { CrmShell, Badge, Field, Options, Table, td, tr, inputCls, smallBtn, waBtn } from "@/components/crm-ui";
 export const dynamic = "force-dynamic";
 
 type Lead = {
@@ -33,19 +33,19 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
   const dupePhones = new Set(dupes.map((d) => d.phone));
 
   return (
-    <CrmShell title="Leads" saved={sp.saved} err={sp.err}>
+    <CrmShell title="Leads" subtitle="Website enquiries and new business leads" saved={sp.saved} err={sp.err}>
       <p className="mt-2">Website enquiry and popup leads land here automatically. Students stay in <Link href="/admin/students" className="underline">Students</Link>; won leads become Customers.</p>
       <form className="mt-4 flex flex-wrap gap-2">
-        <input name="q" defaultValue={q} placeholder="Search name, phone, email, business" className="w-full max-w-sm rounded-lg border border-line bg-white px-4 py-2.5 text-ink" />
-        <select name="status" defaultValue={status} className="rounded-lg border border-line bg-white px-3 py-2.5 text-ink">
+        <input name="q" defaultValue={q} placeholder="Search name, phone, email, business" className="w-full max-w-sm rounded-xl border border-(--crm-border) bg-(--crm-surface) px-4 py-2.5 text-(--crm-ink)" />
+        <select name="status" defaultValue={status} className="rounded-xl border border-(--crm-border) bg-(--crm-surface) px-3 py-2.5 text-(--crm-ink)">
           <option value="">All statuses</option>
           <Options values={LEAD_STATUSES} current={status} />
         </select>
         <button className="btn">Search</button>
       </form>
 
-      <details className="mt-6 rounded-2xl border border-line bg-white p-5" open={Boolean(editing)}>
-        <summary className="cursor-pointer font-display text-xl font-bold text-ink">{editing ? `Edit lead: ${editing.name}` : "Add a lead"}</summary>
+      <details className="mt-6 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5" open={Boolean(editing)}>
+        <summary className="cursor-pointer text-lg font-extrabold text-(--crm-ink)">{editing ? `Edit lead: ${editing.name}` : "Add a lead"}</summary>
         <form action={saveLead} className="mt-4 grid gap-4 md:grid-cols-3">
           {editing && <input type="hidden" name="id" value={editing.id} />}
           <Field label="Name *"><input name="name" required defaultValue={editing?.name ?? ""} className={inputCls} /></Field>
@@ -80,17 +80,17 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
           return (
             <tr key={l.id} className={tr}>
               <td className={td}>
-                <strong className="text-ink">{l.name}</strong>
+                <strong className="text-(--crm-ink)">{l.name}</strong>
                 {l.business_name && <><br />{l.business_name}</>}
                 <br /><span className="text-xs">{l.source} · {dateStr(l.created_at)}</span>
-                {l.phone && dupePhones.has(l.phone) && <><br /><span className="text-xs font-semibold text-ember">Duplicate phone number</span></>}
+                {l.phone && dupePhones.has(l.phone) && <><br /><span className="text-xs font-semibold text-(--crm-warn)">Duplicate phone number</span></>}
                 {l.message && <><br /><span className="text-xs">{l.message}</span></>}
                 {l.notes && <><br /><span className="text-xs">Note: {l.notes}</span></>}
               </td>
               <td className={td}>
                 {l.phone && <a href={`tel:${l.phone}`} className="underline">{l.phone}</a>}
                 {l.email && <><br />{l.email}</>}
-                {wa && <><br /><a href={wa} target="_blank" rel="noreferrer" className="font-semibold text-ink underline">WhatsApp</a></>}
+                {wa && <><br /><a href={wa} target="_blank" rel="noreferrer" className={waBtn}>WhatsApp</a></>}
               </td>
               <td className={td}>{l.interest ?? "-"}{l.budget ? <><br />{inr(l.budget)}</> : null}<br /><Badge value={l.score} /></td>
               <td className={td}><Badge value={l.status} />{l.lost_reason && <><br /><span className="text-xs">{l.lost_reason}</span></>}</td>

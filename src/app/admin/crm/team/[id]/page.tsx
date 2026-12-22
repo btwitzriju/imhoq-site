@@ -40,7 +40,7 @@ export default async function TeamMemberDetail({ params, searchParams }: { param
         <Stat label="Assigned leads" value={String(leads.length)} />
       </div>
 
-      <h2 className="mt-10 font-display text-2xl font-bold text-ink">Salary / payments</h2>
+      <h2 className="mt-10 text-xl font-extrabold text-(--crm-ink)">Salary / payments</h2>
       {payments.length ? (
         <Table head={["Period", "Date", "Amount", "Method", "Notes", ""]}>
           {payments.map((p) => (
@@ -70,7 +70,7 @@ export default async function TeamMemberDetail({ params, searchParams }: { param
         <div className="flex items-end"><button className="btn btn-primary">Add payment</button></div>
       </form>
 
-      <h2 className="mt-10 font-display text-2xl font-bold text-ink">Assigned work</h2>
+      <h2 className="mt-10 text-xl font-extrabold text-(--crm-ink)">Assigned work</h2>
       {tasks.length > 0 && (
         <Table head={["Task", "Priority", "Status", "Due"]}>
           {tasks.map((t) => (
@@ -108,8 +108,8 @@ export default async function TeamMemberDetail({ params, searchParams }: { param
       )}
       {!tasks.length && !projects.length && !leads.length && !followups.length && <p className="mt-3">No work assigned yet.</p>}
 
-      <details className="mt-10 rounded-2xl border border-line bg-white p-5">
-        <summary className="cursor-pointer font-display text-xl font-bold text-ink">Edit member</summary>
+      <details className="mt-10 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5">
+        <summary className="cursor-pointer text-lg font-extrabold text-(--crm-ink)">Edit member</summary>
         <form action={saveTeamMember} className="mt-4 grid gap-4 md:grid-cols-3">
           <input type="hidden" name="id" value={mid} />
           <Field label="Name *"><input name="name" required defaultValue={s("name")} className={inputCls} /></Field>

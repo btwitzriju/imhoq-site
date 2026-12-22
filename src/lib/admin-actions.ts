@@ -56,5 +56,6 @@ export async function saveSettings(fd: FormData) {
     }
   }
   revalidatePath("/", "layout");
-  redirect(errors.length ? `/admin/settings?err=${encodeURIComponent(errors.join(" | "))}` : "/admin/settings?saved=1");
+  const back = fd.get("return_to") === "/admin/crm/settings" ? "/admin/crm/settings" : "/admin/settings";
+  redirect(errors.length ? `${back}?err=${encodeURIComponent(errors.join(" | "))}` : `${back}?saved=1`);
 }

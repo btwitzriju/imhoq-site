@@ -31,7 +31,7 @@ export default async function Reports() {
   const conversion = total ? Math.round((won / total) * 100) : 0;
   const maxMonth = Math.max(1, ...byMonth.map((m) => num(m.amount)));
   return (
-    <CrmShell title="Reports">
+    <CrmShell title="Reports" subtitle="Conversion, income and dues at a glance">
       <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Total leads" value={String(total)} />
         <Stat label="Won / lost" value={`${won} / ${num(leadLost[0]?.v)}`} />
@@ -43,20 +43,20 @@ export default async function Reports() {
         <Stat label="Total due" value={inr(num(dueTotal[0]?.v))} />
       </div>
 
-      <h2 className="mt-10 font-display text-2xl font-bold text-ink">Income by month</h2>
+      <h2 className="mt-10 text-xl font-extrabold text-(--crm-ink)">Income by month</h2>
       {byMonth.length ? (
         <div className="mt-3 space-y-2">
           {byMonth.map((m) => (
             <div key={m.ym} className="flex items-center gap-3 text-sm">
-              <span className="w-20 font-semibold text-ink">{m.ym}</span>
-              <span className="h-5 rounded bg-ember" style={{ width: `${Math.max(2, (num(m.amount) / maxMonth) * 60)}%` }} />
+              <span className="w-20 font-semibold text-(--crm-ink)">{m.ym}</span>
+              <span className="h-5 rounded bg-(--crm-danger)" style={{ width: `${Math.max(2, (num(m.amount) / maxMonth) * 60)}%` }} />
               <span>{inr(m.amount)}</span>
             </div>
           ))}
         </div>
       ) : <p className="mt-3">No payments recorded yet.</p>}
 
-      <h2 className="mt-10 font-display text-2xl font-bold text-ink">Leads by source</h2>
+      <h2 className="mt-10 text-xl font-extrabold text-(--crm-ink)">Leads by source</h2>
       {bySource.length ? (
         <Table head={["Source", "Leads", "Won"]}>
           {bySource.map((r) => (
@@ -65,7 +65,7 @@ export default async function Reports() {
         </Table>
       ) : <p className="mt-3">No leads yet.</p>}
 
-      <h2 className="mt-10 font-display text-2xl font-bold text-ink">Billed by service</h2>
+      <h2 className="mt-10 text-xl font-extrabold text-(--crm-ink)">Billed by service</h2>
       {byService.length ? (
         <Table head={["Service", "Billed"]}>
           {byService.map((r) => (

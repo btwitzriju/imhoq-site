@@ -3,7 +3,7 @@ import { query } from "@/lib/db";
 import { inr, dateStr, waChat } from "@/lib/crm";
 import { saveRenewal, deleteRenewal } from "@/lib/crm-actions";
 import { ConfirmButton } from "@/components/confirm-button";
-import { CrmShell, Badge, Field, Table, td, tr, inputCls, smallBtn } from "@/components/crm-ui";
+import { CrmShell, Badge, Field, Table, td, tr, inputCls, smallBtn, waBtn } from "@/components/crm-ui";
 export const dynamic = "force-dynamic";
 
 export default async function Renewals({ searchParams }: { searchParams: Promise<{ edit?: string; saved?: string; err?: string }> }) {
@@ -17,10 +17,10 @@ export default async function Renewals({ searchParams }: { searchParams: Promise
   const customers = await query<{ id: number; name: string }>("SELECT id, name FROM crm_customers ORDER BY name LIMIT 300");
   const editing = sp.edit ? rows.find((r) => r.id === Number(sp.edit)) : undefined;
   return (
-    <CrmShell title="Renewals" saved={sp.saved} err={sp.err}>
+    <CrmShell title="Renewals" subtitle="Hosting, domain and service renewals" saved={sp.saved} err={sp.err}>
       <p className="mt-2">Domain, hosting, maintenance and monthly packages. Expiring within 30 days is highlighted.</p>
-      <details className="mt-6 rounded-2xl border border-line bg-white p-5" open={Boolean(editing)}>
-        <summary className="cursor-pointer font-display text-xl font-bold text-ink">{editing ? `Edit renewal: ${editing.service_name}` : "Add a renewal"}</summary>
+      <details className="mt-6 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5" open={Boolean(editing)}>
+        <summary className="cursor-pointer text-lg font-extrabold text-(--crm-ink)">{editing ? `Edit renewal: ${editing.service_name}` : "Add a renewal"}</summary>
         <form action={saveRenewal} className="mt-4 grid gap-4 md:grid-cols-3">
           {editing && <input type="hidden" name="id" value={editing.id} />}
           <Field label="Service *"><input name="service_name" required placeholder="Domain imhoq.com / Hosting / Monthly marketing" defaultValue={editing?.service_name ?? ""} className={inputCls} /></Field>
@@ -51,15 +51,15 @@ export default async function Renewals({ searchParams }: { searchParams: Promise
           const wa = soon ? waChat(r.phone, `Hello ${r.customer ?? ""}, your ${r.service_name} expires on ${dateStr(r.expiry_on)}. Shall I renew it for ${inr(r.amount)}? - Imdadul Hoque Riju, ImHoq`) : null;
           return (
             <tr key={r.id} className={tr}>
-              <td className={td}><strong className="text-ink">{r.service_name}</strong>{r.notes && <><br /><span className="text-xs">{r.notes}</span></>}</td>
+              <td className={td}><strong className="text-(--crm-ink)">{r.service_name}</strong>{r.notes && <><br /><span className="text-xs">{r.notes}</span></>}</td>
               <td className={td}>{r.customer ?? "-"}</td>
               <td className={td}>{dateStr(r.expiry_on)}</td>
-              <td className={td}>{r.status === "active" ? (r.days_left < 0 ? <span className="font-bold text-ember">{Math.abs(r.days_left)} days overdue</span> : soon ? <span className="font-bold text-ember">{r.days_left} days</span> : `${r.days_left} days`) : "-"}</td>
+              <td className={td}>{r.status === "active" ? (r.days_left < 0 ? <span className="font-bold text-(--crm-warn)">{Math.abs(r.days_left)} days overdue</span> : soon ? <span className="font-bold text-(--crm-warn)">{r.days_left} days</span> : `${r.days_left} days`) : "-"}</td>
               <td className={td}>{inr(r.amount)}</td>
               <td className={td}><Badge value={r.status} /></td>
               <td className={td}>
                 <div className="flex flex-wrap gap-1">
-                  {wa && <a href={wa} target="_blank" rel="noreferrer" className={smallBtn}>WhatsApp reminder</a>}
+                  {wa && <a href={wa} target="_blank" rel="noreferrer" className={waBtn}>WhatsApp reminder</a>}
                   <Link href={`/admin/crm/renewals?edit=${r.id}`} className={smallBtn}>Edit</Link>
                   <form action={deleteRenewal}><input type="hidden" name="id" value={r.id} /><ConfirmButton message="Delete this renewal?" className="text-xs underline">Delete</ConfirmButton></form>
                 </div>

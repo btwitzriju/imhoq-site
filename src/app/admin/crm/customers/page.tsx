@@ -3,7 +3,7 @@ import { query } from "@/lib/db";
 import { inr, num, waChat } from "@/lib/crm";
 import { saveCustomer, deleteCustomer } from "@/lib/crm-actions";
 import { ConfirmButton } from "@/components/confirm-button";
-import { CrmShell, Field, Table, td, tr, inputCls, smallBtn } from "@/components/crm-ui";
+import { CrmShell, Field, Table, td, tr, inputCls, smallBtn, waBtn } from "@/components/crm-ui";
 export const dynamic = "force-dynamic";
 
 type Cust = { id: number; name: string; business_name: string | null; phone: string | null; email: string | null; city: string | null; billed: number; paid: number; user_id: number | null };
@@ -25,14 +25,14 @@ export default async function Customers({ searchParams }: { searchParams: Promis
     "SELECT id, full_name, email FROM users WHERE role = 'client' ORDER BY full_name LIMIT 200"
   );
   return (
-    <CrmShell title="Customers" saved={sp.saved} err={sp.err}>
+    <CrmShell title="Customers" subtitle="Business clients only — students are separate" saved={sp.saved} err={sp.err}>
       <p className="mt-2">Business clients only. Course students are separate, in <Link href="/admin/students" className="underline">Students</Link>.</p>
       <form className="mt-4 flex gap-2">
-        <input name="q" defaultValue={q} placeholder="Search name, business, phone, email" className="w-full max-w-md rounded-lg border border-line bg-white px-4 py-2.5 text-ink" />
+        <input name="q" defaultValue={q} placeholder="Search name, business, phone, email" className="w-full max-w-md rounded-xl border border-(--crm-border) bg-(--crm-surface) px-4 py-2.5 text-(--crm-ink)" />
         <button className="btn">Search</button>
       </form>
-      <details className="mt-6 rounded-2xl border border-line bg-white p-5">
-        <summary className="cursor-pointer font-display text-xl font-bold text-ink">Add a customer</summary>
+      <details className="mt-6 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5">
+        <summary className="cursor-pointer text-lg font-extrabold text-(--crm-ink)">Add a customer</summary>
         <form action={saveCustomer} className="mt-4 grid gap-4 md:grid-cols-3">
           <Field label="Name *"><input name="name" required className={inputCls} /></Field>
           <Field label="Business name"><input name="business_name" className={inputCls} /></Field>
@@ -59,11 +59,11 @@ export default async function Customers({ searchParams }: { searchParams: Promis
           const wa = waChat(c.phone, `Hello ${c.name}, this is Imdadul Hoque Riju from ImHoq.`);
           return (
             <tr key={c.id} className={tr}>
-              <td className={td}><strong className="text-ink">{c.name}</strong>{c.business_name && <><br />{c.business_name}</>}{c.city && <><br /><span className="text-xs">{c.city}</span></>}</td>
-              <td className={td}>{c.phone}{c.email && <><br />{c.email}</>}{wa && <><br /><a href={wa} target="_blank" rel="noreferrer" className="font-semibold text-ink underline">WhatsApp</a></>}</td>
+              <td className={td}><strong className="text-(--crm-ink)">{c.name}</strong>{c.business_name && <><br />{c.business_name}</>}{c.city && <><br /><span className="text-xs">{c.city}</span></>}</td>
+              <td className={td}>{c.phone}{c.email && <><br />{c.email}</>}{wa && <><br /><a href={wa} target="_blank" rel="noreferrer" className={waBtn}>WhatsApp</a></>}</td>
               <td className={td}>{inr(c.billed)}</td>
               <td className={td}>{inr(c.paid)}</td>
-              <td className={td}><strong className="text-ink">{inr(num(c.billed) - num(c.paid))}</strong></td>
+              <td className={td}><strong className="text-(--crm-ink)">{inr(num(c.billed) - num(c.paid))}</strong></td>
               <td className={td}>
                 <div className="flex flex-wrap gap-1">
                   <Link href={`/admin/crm/customers/${c.id}`} className={smallBtn}>Open</Link>

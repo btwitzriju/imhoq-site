@@ -16,7 +16,7 @@ export default async function Payments() {
     "SELECT COALESCE(SUM(amount),0) AS v FROM crm_payments WHERE YEAR(paid_on) = YEAR(CURDATE()) AND MONTH(paid_on) = MONTH(CURDATE())"))[0]?.v);
   const total = rows.reduce((s, r) => s + num(r.amount), 0);
   return (
-    <CrmShell title="Payments">
+    <CrmShell title="Payments" subtitle="Money received from customers">
       <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
         <Stat label="Received this month" value={inr(month)} />
         <Stat label="Received (listed)" value={inr(total)} />

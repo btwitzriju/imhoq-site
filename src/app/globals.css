@@ -48,3 +48,33 @@ a:focus-visible, summary:focus-visible { outline: 3px solid var(--color-ember); 
 .idcard-info{display:grid;gap:3px;align-content:start;font-size:14px}
 .idcard-name{font-family:Fraunces,Georgia,serif;font-size:20px;line-height:1.15;color:#e0600f}
 .idcard-foot{border-top:3px solid #f26b1d;padding:8px 16px;font-size:12px;text-align:center}
+
+
+/* ---------- imhoq CRM (standalone design) ---------- */
+.crm-scope{--crm-bg:#eef3f0;--crm-surface:#fff;--crm-surface2:#f4f8f5;--crm-ink:#10201b;--crm-dim:#5b6f66;--crm-border:#d8e2dc;--crm-accent:#0b6b4f;--crm-soft:#e0f0e8;--crm-warn:#b45309;--crm-warnbg:#fdf0dd;--crm-danger:#b42318;--crm-dangerbg:#fdecea;
+  background:var(--crm-bg);color:var(--crm-ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;min-height:100dvh}
+.crm-scope .tabular,.crm-scope td,.crm-scope .crm-num{font-variant-numeric:tabular-nums}
+.crm-scope h1,.crm-scope h2{letter-spacing:-.02em}
+.crm-scope .btn{display:inline-flex;align-items:center;gap:.4rem;border-radius:.75rem;padding:.55rem 1rem;font-size:.875rem;font-weight:700;border:1px solid var(--crm-border);background:#fff;color:var(--crm-ink);transition:background .15s}
+.crm-scope .btn:hover{background:var(--crm-surface2);color:var(--crm-ink)}
+.crm-scope .btn-primary{background:var(--crm-accent);border-color:var(--crm-accent);color:#fff;padding:.625rem 1.1rem}
+.crm-scope .btn-primary:hover{background:#095c43;color:#fff}
+.crm-scope a{color:inherit}
+.crm-scope a.underline{color:var(--crm-accent);font-weight:600}
+.crm-scope input,.crm-scope select,.crm-scope textarea{outline:none}
+.crm-scope input:focus,.crm-scope select:focus,.crm-scope textarea:focus{border-color:var(--crm-accent)!important;box-shadow:0 0 0 3px var(--crm-soft)}
+.crm-card{background:var(--crm-surface);border-radius:1rem;box-shadow:inset 0 0 0 1px var(--crm-border);padding:1rem}
+.crm-empty{border:1.5px dashed var(--crm-border);border-radius:1rem;padding:1.25rem;text-align:center;color:var(--crm-dim);font-size:.875rem;background:var(--crm-surface2)}
+/* list rows as cards */
+.crm-rows{border-collapse:separate;border-spacing:0 .5rem}
+.crm-rows thead th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--crm-dim);font-weight:700;padding:0 .75rem;text-align:left}
+.crm-rows tbody td{background:#fff;padding:.875rem .75rem;vertical-align:top;border-top:1px solid var(--crm-border);border-bottom:1px solid var(--crm-border)}
+.crm-rows tbody td:first-child{border-left:1px solid var(--crm-border);border-radius:1rem 0 0 1rem}
+.crm-rows tbody td:last-child{border-right:1px solid var(--crm-border);border-radius:0 1rem 1rem 0}
+@media (prefers-color-scheme:dark){
+ .crm-scope{--crm-bg:#0d1512;--crm-surface:#16211c;--crm-surface2:#1b2922;--crm-ink:#e8f2ec;--crm-dim:#9db4a8;--crm-border:#2a3d34;--crm-accent:#2ea87e;--crm-soft:#173528;--crm-warnbg:#3a2a12;--crm-dangerbg:#3d1a16}
+ .crm-scope .btn{background:var(--crm-surface);color:var(--crm-ink)}
+ .crm-scope .btn-primary{background:#0b6b4f;color:#fff}
+ .crm-rows tbody td{background:var(--crm-surface)}
+}
+@media print{.crm-sidebar,.crm-bottomnav{display:none!important}.crm-scope{background:#fff}.crm-main{margin:0!important;padding:0!important}}

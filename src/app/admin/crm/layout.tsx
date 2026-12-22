@@ -1,0 +1,50 @@
+import type { Metadata, Viewport } from "next";
+import { requireAdmin } from "@/lib/auth";
+import { query } from "@/lib/db";
+import { num } from "@/lib/crm";
+import { CrmNav } from "@/components/crm-nav";
+import { CrmServiceWorker } from "@/components/crm-pwa";
+
+export const metadata: Metadata = {
+  title: "CRM | ImHoq",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/icons/crm-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/crm-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/crm-apple-180.png", sizes: "180x180", type: "image/png" }],
+  },
+  appleWebApp: { capable: true, title: "imhoq CRM", statusBarStyle: "default" },
+};
+export const viewport: Viewport = { themeColor: "#10201b" };
+
+async function badgeCounts() {
+  try {
+    const [f, t] = await Promise.all([
+      query<{ v: number }>(
+        "SELECT (SELECT COUNT(*) FROM crm_followups WHERE status = 'pending' AND due_on <= CURDATE()) + (SELECT COUNT(*) FROM leads WHERE next_followup_on IS NOT NULL AND next_followup_on <= CURDATE() AND status NOT IN ('won','lost')) AS v"
+      ),
+      query<{ v: number }>(
+        "SELECT COUNT(*) AS v FROM crm_team_tasks WHERE status IN ('todo','in_progress','blocked') AND due_on < CURDATE()"
+      ),
+    ]);
+    return { followDue: num(f[0]?.v), teamOverdue: num(t[0]?.v) };
+  } catch {
+    return { followDue: 0, teamOverdue: 0 };
+  }
+}
+
+export default async function CrmLayout({ children }: { children: React.ReactNode }) {
+  await requireAdmin();
+  const { followDue, teamOverdue } = await badgeCounts();
+  return (
+    <div className="crm-scope flex">
+      <CrmNav followDue={followDue} teamOverdue={teamOverdue} />
+      <main className="crm-main mx-auto w-full max-w-[1400px] flex-1 px-4 pb-28 pt-6 md:px-8 md:pb-10 md:pt-8">
+        {children}
+      </main>
+      <CrmServiceWorker />
+    </div>
+  );
+}

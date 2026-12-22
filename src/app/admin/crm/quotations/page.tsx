@@ -19,9 +19,9 @@ export default async function Quotations({ searchParams }: { searchParams: Promi
   const leads = await query<{ id: number; name: string }>("SELECT id, name FROM leads WHERE status NOT IN ('won','lost') ORDER BY id DESC LIMIT 200");
   const today = new Date().toISOString().slice(0, 10);
   return (
-    <CrmShell title="Quotations" saved={sp.saved} err={sp.err}>
-      <details className="mt-6 rounded-2xl border border-line bg-white p-5" open={Boolean(sp.customer)}>
-        <summary className="cursor-pointer font-display text-xl font-bold text-ink">New quotation</summary>
+    <CrmShell title="Quotations" subtitle="Price quotes you send to leads and customers" saved={sp.saved} err={sp.err}>
+      <details className="mt-6 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5" open={Boolean(sp.customer)}>
+        <summary className="cursor-pointer text-lg font-extrabold text-(--crm-ink)">New quotation</summary>
         <form action={saveQuotation} className="mt-4 grid gap-4 md:grid-cols-3">
           <Field label="Customer">
             <select name="customer_id" defaultValue={sp.customer ?? ""} className={inputCls}>

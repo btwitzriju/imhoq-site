@@ -18,9 +18,9 @@ export default async function Invoices({ searchParams }: { searchParams: Promise
   const customers = await query<{ id: number; name: string; business_name: string | null }>("SELECT id, name, business_name FROM crm_customers ORDER BY name LIMIT 300");
   const today = new Date().toISOString().slice(0, 10);
   return (
-    <CrmShell title="Invoices" saved={sp.saved} err={sp.err}>
-      <details className="mt-6 rounded-2xl border border-line bg-white p-5" open={Boolean(sp.customer)}>
-        <summary className="cursor-pointer font-display text-xl font-bold text-ink">New invoice</summary>
+    <CrmShell title="Invoices" subtitle="Bills, part payments and dues" saved={sp.saved} err={sp.err}>
+      <details className="mt-6 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5" open={Boolean(sp.customer)}>
+        <summary className="cursor-pointer text-lg font-extrabold text-(--crm-ink)">New invoice</summary>
         <form action={saveInvoice} className="mt-4 grid gap-4 md:grid-cols-3">
           <Field label="Customer *">
             <select name="customer_id" required defaultValue={sp.customer ?? ""} className={inputCls}>
@@ -37,7 +37,7 @@ export default async function Invoices({ searchParams }: { searchParams: Promise
               <option value="sent">Sent</option><option value="draft">Draft</option><option value="cancelled">Cancelled</option>
             </select>
           </Field>
-          <label className="flex items-center gap-2 text-sm font-semibold text-ink">
+          <label className="flex items-center gap-2 text-sm font-semibold text-(--crm-ink)">
             <input type="checkbox" name="is_recurring" /> Monthly recurring invoice
           </label>
           <div className="md:col-span-3">
@@ -57,7 +57,7 @@ export default async function Invoices({ searchParams }: { searchParams: Promise
             <td className={td}>{dateStr(i.issue_date)}</td>
             <td className={td}>{inr(i.total)}</td>
             <td className={td}>{inr(i.paid)}</td>
-            <td className={td}><strong className="text-ink">{inr(num(i.total) - num(i.paid))}</strong></td>
+            <td className={td}><strong className="text-(--crm-ink)">{inr(num(i.total) - num(i.paid))}</strong></td>
             <td className={td}>{dateStr(i.due_date) || "-"}</td>
             <td className={td}><Badge value={invoiceState(num(i.total), num(i.paid), dateStr(i.due_date), i.status)} /></td>
             <td className={td}>

@@ -20,9 +20,9 @@ export default async function Projects({ searchParams }: { searchParams: Promise
   const customers = await query<{ id: number; name: string }>("SELECT id, name FROM crm_customers ORDER BY name LIMIT 300");
   const team = await query<{ id: number; name: string }>("SELECT id, name FROM crm_team_members WHERE status = 'active' ORDER BY name");
   return (
-    <CrmShell title="Projects" saved={sp.saved} err={sp.err}>
-      <details className="mt-6 rounded-2xl border border-line bg-white p-5">
-        <summary className="cursor-pointer font-display text-xl font-bold text-ink">New project</summary>
+    <CrmShell title="Projects" subtitle="Client work, checklists and deadlines" saved={sp.saved} err={sp.err}>
+      <details className="mt-6 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5">
+        <summary className="cursor-pointer text-lg font-extrabold text-(--crm-ink)">New project</summary>
         <form action={saveProjectCrm} className="mt-4 grid gap-4 md:grid-cols-3">
           <Field label="Project name *"><input name="name" required className={inputCls} /></Field>
           <Field label="Customer">
@@ -49,7 +49,7 @@ export default async function Projects({ searchParams }: { searchParams: Promise
       <Table head={["Project", "Customer", "Status", "Checklist", "Deadline", "Value", "Assigned", ""]}>
         {rows.map((p) => (
           <tr key={p.id} className={tr}>
-            <td className={td}><strong className="text-ink">{p.name}</strong>{p.service && <><br /><span className="text-xs">{p.service}</span></>}</td>
+            <td className={td}><strong className="text-(--crm-ink)">{p.name}</strong>{p.service && <><br /><span className="text-xs">{p.service}</span></>}</td>
             <td className={td}>{p.customer ?? "-"}</td>
             <td className={td}><Badge value={p.status} /></td>
             <td className={td}>{p.done}/{p.tasks}</td>

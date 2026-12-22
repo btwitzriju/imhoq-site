@@ -38,8 +38,8 @@ export default async function QuotationDetail({ params, searchParams }: { params
         subtotal={num(q.subtotal)} discount={num(q.discount)} gstPercent={num(q.gst_percent)}
         gstAmount={num(q.gst_amount)} total={num(q.total)} terms={q.terms ? String(q.terms) : null}
       />
-      <details className="no-print mt-8 rounded-2xl border border-line bg-white p-5">
-        <summary className="cursor-pointer font-display text-xl font-bold text-ink">Edit quotation</summary>
+      <details className="no-print mt-8 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5">
+        <summary className="cursor-pointer text-lg font-extrabold text-(--crm-ink)">Edit quotation</summary>
         <form action={saveQuotation} className="mt-4 grid gap-4 md:grid-cols-3">
           <input type="hidden" name="id" value={qid} />
           <Field label="Customer">

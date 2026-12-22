@@ -27,15 +27,15 @@ export default async function ProjectDetail({ params, searchParams }: { params: 
       </p>
       {p.notes ? <p className="mt-2 whitespace-pre-line">{String(p.notes)}</p> : null}
 
-      <h2 className="mt-8 font-display text-2xl font-bold text-ink">Checklist ({done}/{tasks.length})</h2>
+      <h2 className="mt-8 text-xl font-extrabold text-(--crm-ink)">Checklist ({done}/{tasks.length})</h2>
       <ul className="mt-3 space-y-2">
         {tasks.map((t) => (
-          <li key={t.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-white px-4 py-2">
+          <li key={t.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-(--crm-border) bg-(--crm-surface) px-4 py-2">
             <form action={toggleProjectTask}>
               <input type="hidden" name="id" value={t.id} /><input type="hidden" name="project_id" value={pid} />
               <button className={smallBtn}>{t.is_done ? "Undo" : "Done"}</button>
             </form>
-            <span className={t.is_done ? "line-through" : "font-semibold text-ink"}>{t.title}</span>
+            <span className={t.is_done ? "line-through" : "font-semibold text-(--crm-ink)"}>{t.title}</span>
             {t.due_on && <span className="text-xs">due {dateStr(t.due_on)}</span>}
             <form action={deleteProjectTask} className="ml-auto">
               <input type="hidden" name="id" value={t.id} /><input type="hidden" name="project_id" value={pid} />
@@ -47,13 +47,13 @@ export default async function ProjectDetail({ params, searchParams }: { params: 
       {!tasks.length && <p className="mt-3">No checklist items yet.</p>}
       <form action={addProjectTask} className="mt-4 flex flex-wrap gap-2">
         <input type="hidden" name="project_id" value={pid} />
-        <input name="title" required placeholder="New checklist item, e.g. Content received" className="w-full max-w-md rounded-lg border border-line bg-white px-4 py-2.5 text-ink" />
-        <input name="due_on" type="date" className="rounded-lg border border-line bg-white px-3 py-2.5 text-ink" />
+        <input name="title" required placeholder="New checklist item, e.g. Content received" className="w-full max-w-md rounded-xl border border-(--crm-border) bg-(--crm-surface) px-4 py-2.5 text-(--crm-ink)" />
+        <input name="due_on" type="date" className="rounded-xl border border-(--crm-border) bg-(--crm-surface) px-3 py-2.5 text-(--crm-ink)" />
         <button className="btn">Add item</button>
       </form>
 
-      <details className="mt-10 rounded-2xl border border-line bg-white p-5">
-        <summary className="cursor-pointer font-display text-xl font-bold text-ink">Edit project</summary>
+      <details className="mt-10 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5">
+        <summary className="cursor-pointer text-lg font-extrabold text-(--crm-ink)">Edit project</summary>
         <form action={saveProjectCrm} className="mt-4 grid gap-4 md:grid-cols-3">
           <input type="hidden" name="id" value={pid} />
           <Field label="Project name *"><input name="name" required defaultValue={String(p.name)} className={inputCls} /></Field>

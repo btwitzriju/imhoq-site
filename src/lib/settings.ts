@@ -53,6 +53,9 @@ export const FIELDS: Field[] = [
   { key: "crm_gst_number", label: "GST number (leave empty if none)", section: "CRM", type: "text", def: "" },
   { key: "crm_bank_details", label: "Bank details shown on invoices", section: "CRM", type: "textarea", def: "" },
   { key: "crm_invoice_terms", label: "Default invoice terms", section: "CRM", type: "textarea", max: 2000, def: "Payment by UPI or bank transfer. Please pay by the due date." },
+  { key: "crm_owner_name", label: "Owner name (shown on quotations and invoices)", section: "CRM", type: "text", def: "Imdadul Hoque Riju" },
+  { key: "crm_website", label: "Website shown on quotations and invoices", section: "CRM", type: "text", def: "imhoq.com" },
+  { key: "crm_quotation_terms", label: "Default quotation terms", section: "CRM", type: "textarea", max: 2000, def: "This quotation is valid for 15 days. Work starts after advance payment." },
 
   { key: "signature_url", label: "Signature image for certificates (transparent PNG)", section: "Certificate", type: "image", def: "" },
   { key: "signer_name", label: "Certificate signer name", section: "Certificate", type: "text", def: "Imdadul Hoque Riju" },

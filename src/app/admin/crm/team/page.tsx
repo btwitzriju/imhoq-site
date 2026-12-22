@@ -27,7 +27,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ s
   const today = new Date().toISOString().slice(0, 10);
   const open = tasks.filter((t) => t.status !== "done");
   return (
-    <CrmShell title="Team" saved={sp.saved} err={sp.err}>
+    <CrmShell title="Team" subtitle="People who work with you — tasks and salary" saved={sp.saved} err={sp.err}>
       <p className="mt-2">People who work with you. You manage everything here; team members do not log in yet.</p>
       <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3">
         <Stat label="Team members" value={String(members.filter((m) => m.status === "active").length)} />
@@ -35,8 +35,8 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ s
         <Stat label="Overdue tasks" value={String(open.filter((t) => t.due_on && dateStr(t.due_on) < today).length)} />
       </div>
 
-      <details className="mt-6 rounded-2xl border border-line bg-white p-5">
-        <summary className="cursor-pointer font-display text-xl font-bold text-ink">Add a team member</summary>
+      <details className="mt-6 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5">
+        <summary className="cursor-pointer text-lg font-extrabold text-(--crm-ink)">Add a team member</summary>
         <form action={saveTeamMember} className="mt-4 grid gap-4 md:grid-cols-3">
           <Field label="Name *"><input name="name" required className={inputCls} /></Field>
           <Field label="Role"><select name="role" defaultValue="Developer" className={inputCls}><Options values={TEAM_ROLES} current="Developer" /></select></Field>
@@ -64,7 +64,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ s
           const pending = m.pay_type === "monthly" ? Math.max(0, num(m.pay_amount) - num(m.paid_month)) : 0;
           return (
             <tr key={m.id} className={tr}>
-              <td className={td}><strong className="text-ink">{m.name}</strong>{m.phone && <><br /><span className="text-xs">{m.phone}</span></>}{m.status === "inactive" && <><br /><Badge value="inactive" /></>}</td>
+              <td className={td}><strong className="text-(--crm-ink)">{m.name}</strong>{m.phone && <><br /><span className="text-xs">{m.phone}</span></>}{m.status === "inactive" && <><br /><Badge value="inactive" /></>}</td>
               <td className={td}>{m.role}</td>
               <td className={td}>{inr(m.pay_amount)} {m.pay_type === "monthly" ? "/ month" : "/ project"}</td>
               <td className={td}>{inr(m.paid_month)}</td>
@@ -82,9 +82,9 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ s
       </Table>
       {!members.length && <p className="mt-3">No team members yet.</p>}
 
-      <h2 className="mt-12 font-display text-2xl font-bold text-ink">Team tasks</h2>
-      <details className="mt-4 rounded-2xl border border-line bg-white p-5">
-        <summary className="cursor-pointer font-display text-xl font-bold text-ink">Add a task</summary>
+      <h2 className="mt-12 text-xl font-extrabold text-(--crm-ink)">Team tasks</h2>
+      <details className="mt-4 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5">
+        <summary className="cursor-pointer text-lg font-extrabold text-(--crm-ink)">Add a task</summary>
         <form action={saveTeamTask} className="mt-4 grid gap-4 md:grid-cols-3">
           <Field label="Task *"><input name="title" required className={inputCls} /></Field>
           <Field label="Assigned to">
@@ -123,14 +123,14 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ s
       <Table head={["Task", "Assigned", "For", "Priority", "Status", "Due", ""]}>
         {tasks.map((t) => (
           <tr key={t.id} className={tr}>
-            <td className={td}><strong className="text-ink">{t.title}</strong></td>
+            <td className={td}><strong className="text-(--crm-ink)">{t.title}</strong></td>
             <td className={td}>{t.assignee ?? "Owner"}</td>
             <td className={td}>{[t.customer, t.project].filter(Boolean).join(" · ") || "-"}</td>
             <td className={td}><Badge value={t.priority} /></td>
             <td className={td}>
               <form action={setTeamTaskStatus} className="flex gap-1">
                 <input type="hidden" name="id" value={t.id} />
-                <select name="status" defaultValue={t.status} aria-label="Task status" className="rounded border border-line px-2 py-1 text-xs">
+                <select name="status" defaultValue={t.status} aria-label="Task status" className="rounded border border-(--crm-border) px-2 py-1 text-xs">
                   {["todo", "in_progress", "done", "blocked"].map((s) => <option key={s} value={s}>{label(s)}</option>)}
                 </select>
                 <button className={smallBtn}>Save</button>

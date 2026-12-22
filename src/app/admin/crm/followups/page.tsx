@@ -2,7 +2,7 @@ import { query } from "@/lib/db";
 import { FOLLOWUP_TYPES, dateStr, waChat, label } from "@/lib/crm";
 import { saveFollowup, doneFollowup, deleteFollowup } from "@/lib/crm-actions";
 import { ConfirmButton } from "@/components/confirm-button";
-import { CrmShell, Badge, Field, Options, Table, td, tr, inputCls, smallBtn } from "@/components/crm-ui";
+import { CrmShell, Badge, Field, Options, Table, td, tr, inputCls, smallBtn, waBtn } from "@/components/crm-ui";
 export const dynamic = "force-dynamic";
 
 type Row = {
@@ -36,9 +36,9 @@ export default async function Followups({ searchParams }: { searchParams: Promis
   const groups: [string, string][] = [["overdue", "Overdue"], ["today", "Due today"], ["upcoming", "Upcoming"], ["done", "Done"]];
 
   return (
-    <CrmShell title="Follow-ups" saved={sp.saved} err={sp.err}>
-      <details className="mt-6 rounded-2xl border border-line bg-white p-5">
-        <summary className="cursor-pointer font-display text-xl font-bold text-ink">Add a follow-up</summary>
+    <CrmShell title="Follow-ups" subtitle="Calls and messages due today and overdue" saved={sp.saved} err={sp.err}>
+      <details className="mt-6 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5">
+        <summary className="cursor-pointer text-lg font-extrabold text-(--crm-ink)">Add a follow-up</summary>
         <form action={saveFollowup} className="mt-4 grid gap-4 md:grid-cols-3">
           <Field label="Lead">
             <select name="lead_id" className={inputCls}>
@@ -67,7 +67,7 @@ export default async function Followups({ searchParams }: { searchParams: Promis
 
       {leadReminders.length > 0 && (
         <>
-          <h2 className="mt-10 font-display text-2xl font-bold text-ink">Lead follow-up dates</h2>
+          <h2 className="mt-10 text-xl font-extrabold text-(--crm-ink)">Lead follow-up dates</h2>
           <Table head={["Date", "Lead", "Status", ""]}>
             {leadReminders.map((l) => {
               const wa = waChat(l.phone, `Hello ${l.name}, this is Imdadul Hoque Riju from ImHoq, following up on your enquiry.`);
@@ -76,7 +76,7 @@ export default async function Followups({ searchParams }: { searchParams: Promis
                   <td className={td}>{dateStr(l.next_followup_on)}{dateStr(l.next_followup_on) < today ? <> <Badge value="overdue" /></> : null}</td>
                   <td className={td}>{l.name}</td>
                   <td className={td}><Badge value={l.status} /></td>
-                  <td className={td}>{wa && <a href={wa} target="_blank" rel="noreferrer" className={smallBtn}>WhatsApp</a>}</td>
+                  <td className={td}>{wa && <a href={wa} target="_blank" rel="noreferrer" className={waBtn}>WhatsApp</a>}</td>
                 </tr>
               );
             })}
@@ -89,7 +89,7 @@ export default async function Followups({ searchParams }: { searchParams: Promis
         if (!list.length) return null;
         return (
           <div key={bucket}>
-            <h2 className="mt-10 font-display text-2xl font-bold text-ink">{title} ({list.length})</h2>
+            <h2 className="mt-10 text-xl font-extrabold text-(--crm-ink)">{title} ({list.length})</h2>
             <Table head={["Date", "Who", "Type", "Assigned", "Notes", ""]}>
               {list.map((f) => {
                 const wa = waChat(f.phone, `Hello ${f.who ?? ""}, this is Imdadul Hoque Riju from ImHoq.`);
@@ -102,11 +102,11 @@ export default async function Followups({ searchParams }: { searchParams: Promis
                     <td className={td}>{f.notes ?? ""}{f.result_note && <><br /><span className="text-xs">Result: {f.result_note}</span></>}</td>
                     <td className={td}>
                       <div className="flex flex-wrap gap-1">
-                        {wa && f.status === "pending" && <a href={wa} target="_blank" rel="noreferrer" className={smallBtn}>WhatsApp</a>}
+                        {wa && f.status === "pending" && <a href={wa} target="_blank" rel="noreferrer" className={waBtn}>WhatsApp</a>}
                         {f.status === "pending" && (
                           <form action={doneFollowup} className="flex gap-1">
                             <input type="hidden" name="id" value={f.id} />
-                            <input name="result_note" placeholder="Result" aria-label="Result" className="w-28 rounded border border-line px-2 py-1 text-xs" />
+                            <input name="result_note" placeholder="Result" aria-label="Result" className="w-28 rounded border border-(--crm-border) px-2 py-1 text-xs" />
                             <button className={smallBtn}>Done</button>
                           </form>
                         )}

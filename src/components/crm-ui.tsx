@@ -2,64 +2,77 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { label } from "@/lib/crm";
 
-export const inputCls = "w-full rounded-lg border border-line bg-white px-3 py-2 text-ink";
-export const smallBtn = "btn !px-3 !py-1 text-xs";
+export const inputCls =
+  "w-full rounded-xl border border-(--crm-border) bg-(--crm-surface) px-3 py-2.5 text-sm text-(--crm-ink)";
+export const smallBtn =
+  "inline-flex items-center gap-1 rounded-xl border border-(--crm-border) bg-(--crm-surface) px-3 py-1.5 text-xs font-semibold text-(--crm-ink) hover:bg-(--crm-surface2)";
+export const waBtn =
+  "inline-flex items-center gap-1 rounded-xl bg-[#25d366]/15 px-3 py-1.5 text-xs font-bold text-[#128c4a] hover:bg-[#25d366]/25";
+export const cardCls = "crm-card";
+export const pillCls = (active: boolean) =>
+  `rounded-full px-3 py-1.5 text-sm font-semibold ${active ? "bg-(--crm-accent) text-white" : "border border-(--crm-border) bg-(--crm-surface) text-(--crm-ink)"}`;
 
-export function CrmNav() {
-  const tabs: [string, string][] = [
-    ["Dashboard", "/admin/crm"], ["Leads", "/admin/crm/leads"], ["Customers", "/admin/crm/customers"],
-    ["Students", "/admin/students"], ["Quotations", "/admin/crm/quotations"], ["Invoices", "/admin/crm/invoices"],
-    ["Payments", "/admin/crm/payments"], ["Projects", "/admin/crm/projects"], ["Renewals", "/admin/crm/renewals"],
-    ["Follow-ups", "/admin/crm/followups"], ["Team", "/admin/crm/team"], ["Reports", "/admin/crm/reports"],
-    ["CRM settings", "/admin/crm/settings"],
-  ];
+// Page header inside the CRM shell (sidebar / bottom nav live in admin/crm/layout.tsx).
+export function CrmShell({
+  title, subtitle, children, saved, err,
+}: { title: string; subtitle?: string; children: ReactNode; saved?: string; err?: string }) {
   return (
-    <nav aria-label="CRM" className="no-print mt-4 flex gap-1 overflow-x-auto pb-1 text-sm">
-      {tabs.map(([l, href]) => (
-        <Link key={href} href={href} className="whitespace-nowrap rounded-full bg-mist px-3 py-1.5 font-semibold text-ink hover:bg-line">{l}</Link>
-      ))}
-    </nav>
-  );
-}
-
-export function CrmShell({ title, children, saved, err }: { title: string; children: ReactNode; saved?: string; err?: string }) {
-  return (
-    <div className="mx-auto max-w-6xl px-6 py-10">
-      <h1 className="font-display text-3xl font-bold text-ink">{title}</h1>
-      <CrmNav />
-      {saved && <p className="no-print mt-4 rounded-xl border border-line bg-mist px-4 py-2 font-semibold text-ink">Saved.</p>}
-      {err && <p className="no-print mt-4 rounded-xl border border-ember px-4 py-2 font-semibold text-ink">{err}</p>}
+    <div>
+      <h1 className="text-2xl font-extrabold tracking-tight text-(--crm-ink) md:text-3xl">{title}</h1>
+      {subtitle && <p className="mt-1 text-sm text-(--crm-dim)">{subtitle}</p>}
+      {saved && (
+        <p role="status" className="no-print mt-4 rounded-xl bg-(--crm-soft) px-4 py-2.5 text-sm font-bold text-(--crm-accent)">Saved.</p>
+      )}
+      {err && (
+        <p role="alert" className="no-print mt-4 rounded-xl bg-(--crm-dangerbg) px-4 py-2.5 text-sm font-bold text-(--crm-danger)">{err}</p>
+      )}
       {children}
     </div>
   );
 }
 
-export function Stat({ label: l, value, href }: { label: string; value: string; href?: string }) {
+export function Stat({
+  label: l, value, href, tone,
+}: { label: string; value: string; href?: string; tone?: "warn" | "accent" | "dark" }) {
+  const dark = tone === "dark";
   const inner = (
     <>
-      <div className="text-sm font-semibold">{l}</div>
-      <div className="font-display text-2xl font-bold text-ink">{value}</div>
+      <div className={`text-[11px] font-bold uppercase tracking-wider ${dark ? "text-white/60" : "text-(--crm-dim)"}`}>{l}</div>
+      <div className={`crm-num mt-1 text-2xl font-extrabold tracking-tight ${dark ? "text-white" : tone === "warn" ? "text-(--crm-warn)" : tone === "accent" ? "text-(--crm-accent)" : "text-(--crm-ink)"}`}>{value}</div>
     </>
   );
-  const cls = "rounded-2xl border border-line bg-white p-4";
-  return href ? <Link href={href} className={`${cls} block hover:bg-mist`}>{inner}</Link> : <div className={cls}>{inner}</div>;
+  const cls = dark ? "block rounded-2xl bg-[#10201b] p-4" : "crm-card block hover:bg-(--crm-surface2)";
+  return href ? <Link href={href} className={cls}>{inner}</Link> : <div className={cls}>{inner}</div>;
+}
+
+export function Tile({ label: l, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl bg-(--crm-surface2) px-3 py-2.5 text-center">
+      <div className="text-[11px] font-bold uppercase tracking-wider text-(--crm-dim)">{l}</div>
+      <div className="crm-num mt-0.5 font-extrabold text-(--crm-ink)">{value}</div>
+    </div>
+  );
 }
 
 export function Badge({ value }: { value: string }) {
-  const hot = ["overdue", "lost", "high", "blocked"].includes(value);
-  const good = ["paid", "won", "accepted", "completed", "done"].includes(value);
-  return (
-    <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${hot ? "bg-ember text-white" : good ? "bg-mist text-ink" : "border border-line text-ink"}`}>
-      {label(value)}
-    </span>
-  );
+  const danger = ["overdue", "lost", "high", "blocked", "rejected", "cancelled"].includes(value);
+  const warn = ["due", "partially_paid", "pending", "waiting_client", "on_hold", "medium", "warm", "sent", "draft"].includes(value);
+  const good = ["paid", "won", "accepted", "completed", "done", "active", "hot"].includes(value);
+  const cls = danger
+    ? "bg-(--crm-dangerbg) text-(--crm-danger)"
+    : warn
+      ? "bg-(--crm-warnbg) text-(--crm-warn)"
+      : good
+        ? "bg-(--crm-soft) text-(--crm-accent)"
+        : "bg-(--crm-surface2) text-(--crm-dim)";
+  return <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${cls}`}>{label(value)}</span>;
 }
 
 export function Field({ label: l, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="block text-sm font-semibold text-ink">
-      {l}
-      <span className="mt-1 block font-normal">{children}</span>
+    <label className="block">
+      <span className="text-xs font-bold uppercase tracking-wide text-(--crm-dim)">{l}</span>
+      <span className="mt-1 block">{children}</span>
     </label>
   );
 }
@@ -74,19 +87,31 @@ export function Options({ values, current }: { values: readonly string[]; curren
   );
 }
 
+// List of card rows (table markup, card styling). Document views keep real tables.
 export function Table({ head, children }: { head: string[]; children: ReactNode }) {
   return (
-    <div className="mt-4 overflow-x-auto">
-      <table className="w-full min-w-[760px] text-left text-sm">
+    <div className="mt-2 overflow-x-auto">
+      <table className="crm-rows w-full min-w-[720px] text-left text-sm">
         <thead>
-          <tr className="border-b border-line text-ink">
-            {head.map((h) => <th key={h} className="py-2 pr-3">{h}</th>)}
-          </tr>
+          <tr>{head.map((h) => <th key={h}>{h}</th>)}</tr>
         </thead>
         <tbody>{children}</tbody>
       </table>
     </div>
   );
 }
-export const td = "py-2 pr-3 align-top";
-export const tr = "border-b border-line align-top";
+export const td = "text-(--crm-ink)";
+export const tr = "";
+
+export function Empty({ children }: { children: ReactNode }) {
+  return <div className="crm-empty mt-4">{children}</div>;
+}
+
+export function Avatar({ name }: { name: string }) {
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
+  return (
+    <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-(--crm-soft) text-xs font-extrabold text-(--crm-accent)">
+      {initials}
+    </span>
+  );
+}

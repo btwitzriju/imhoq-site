@@ -48,8 +48,8 @@ export default async function InvoiceDetail({ params, searchParams }: { params: 
         paid={paid}
       />
 
-      <div className="no-print mt-8 rounded-2xl border border-line bg-white p-5">
-        <h2 className="font-display text-xl font-bold text-ink">Payments received ({inr(paid)} of {inr(total)})</h2>
+      <div className="no-print mt-8 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5">
+        <h2 className="text-lg font-extrabold text-(--crm-ink)">Payments received ({inr(paid)} of {inr(total)})</h2>
         {payments.length ? (
           <Table head={["Date", "Amount", "Method", "Transaction ID", "Notes", ""]}>
             {payments.map((p) => (
@@ -76,8 +76,8 @@ export default async function InvoiceDetail({ params, searchParams }: { params: 
         </form>
       </div>
 
-      <details className="no-print mt-8 rounded-2xl border border-line bg-white p-5">
-        <summary className="cursor-pointer font-display text-xl font-bold text-ink">Edit invoice</summary>
+      <details className="no-print mt-8 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5">
+        <summary className="cursor-pointer text-lg font-extrabold text-(--crm-ink)">Edit invoice</summary>
         <form action={saveInvoice} className="mt-4 grid gap-4 md:grid-cols-3">
           <input type="hidden" name="id" value={iid} />
           <Field label="Customer *">
@@ -94,7 +94,7 @@ export default async function InvoiceDetail({ params, searchParams }: { params: 
               <option value="sent">Sent</option><option value="draft">Draft</option><option value="cancelled">Cancelled</option>
             </select>
           </Field>
-          <label className="flex items-center gap-2 text-sm font-semibold text-ink">
+          <label className="flex items-center gap-2 text-sm font-semibold text-(--crm-ink)">
             <input type="checkbox" name="is_recurring" defaultChecked={Boolean(inv.is_recurring)} /> Monthly recurring invoice
           </label>
           <div className="md:col-span-3">

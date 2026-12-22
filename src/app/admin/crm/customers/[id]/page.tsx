@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { query } from "@/lib/db";
 import { inr, num, dateStr, invoiceState, waChat } from "@/lib/crm";
 import { saveCustomer } from "@/lib/crm-actions";
-import { CrmShell, Badge, Field, Table, td, tr, inputCls, smallBtn, Stat } from "@/components/crm-ui";
+import { CrmShell, Badge, Field, Table, td, tr, inputCls, smallBtn, Stat, waBtn } from "@/components/crm-ui";
 export const dynamic = "force-dynamic";
 
 export default async function CustomerDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; err?: string }> }) {
@@ -36,7 +36,7 @@ export default async function CustomerDetail({ params, searchParams }: { params:
     <CrmShell title={String(c.name)} saved={sp.saved} err={sp.err}>
       <p className="mt-2">
         {s("business_name")}{s("city") ? ` · ${s("city")}` : ""}{s("phone") ? ` · ${s("phone")}` : ""}{s("email") ? ` · ${s("email")}` : ""}
-        {wa && <> · <a href={wa} target="_blank" rel="noreferrer" className="font-semibold text-ink underline">WhatsApp</a></>}
+        {wa && <> · <a href={wa} target="_blank" rel="noreferrer" className={waBtn}>WhatsApp</a></>}
         {c.user_id ? <> · <Link href={`/admin/clients/${c.user_id}`} className="underline">Client area files</Link></> : null}
       </p>
       <div className="mt-5 grid grid-cols-3 gap-3">
@@ -50,7 +50,7 @@ export default async function CustomerDetail({ params, searchParams }: { params:
         <Link href="/admin/crm/projects" className="btn">New project</Link>
       </div>
 
-      <h2 className="mt-10 font-display text-2xl font-bold text-ink">Invoices</h2>
+      <h2 className="mt-10 text-xl font-extrabold text-(--crm-ink)">Invoices</h2>
       {invoices.length ? (
         <Table head={["Invoice", "Total", "Paid", "Due", "Due date", "Status", ""]}>
           {invoices.map((i) => (
@@ -64,7 +64,7 @@ export default async function CustomerDetail({ params, searchParams }: { params:
         </Table>
       ) : <p className="mt-3">No invoices yet.</p>}
 
-      <h2 className="mt-10 font-display text-2xl font-bold text-ink">Quotations</h2>
+      <h2 className="mt-10 text-xl font-extrabold text-(--crm-ink)">Quotations</h2>
       {quotes.length ? (
         <Table head={["Quotation", "Date", "Total", "Status", ""]}>
           {quotes.map((q) => (
@@ -77,7 +77,7 @@ export default async function CustomerDetail({ params, searchParams }: { params:
         </Table>
       ) : <p className="mt-3">No quotations yet.</p>}
 
-      <h2 className="mt-10 font-display text-2xl font-bold text-ink">Projects</h2>
+      <h2 className="mt-10 text-xl font-extrabold text-(--crm-ink)">Projects</h2>
       {projects.length ? (
         <Table head={["Project", "Status", "Deadline", "Value", ""]}>
           {projects.map((p) => (
@@ -92,7 +92,7 @@ export default async function CustomerDetail({ params, searchParams }: { params:
 
       {renewals.length > 0 && (
         <>
-          <h2 className="mt-10 font-display text-2xl font-bold text-ink">Renewals</h2>
+          <h2 className="mt-10 text-xl font-extrabold text-(--crm-ink)">Renewals</h2>
           <Table head={["Service", "Expiry", "Amount", "Status"]}>
             {renewals.map((r) => (
               <tr key={r.id} className={tr}>
@@ -105,7 +105,7 @@ export default async function CustomerDetail({ params, searchParams }: { params:
       )}
       {followups.length > 0 && (
         <>
-          <h2 className="mt-10 font-display text-2xl font-bold text-ink">Follow-ups</h2>
+          <h2 className="mt-10 text-xl font-extrabold text-(--crm-ink)">Follow-ups</h2>
           <Table head={["Date", "Type", "Status", "Notes"]}>
             {followups.map((f) => (
               <tr key={f.id} className={tr}>
@@ -117,8 +117,8 @@ export default async function CustomerDetail({ params, searchParams }: { params:
         </>
       )}
 
-      <details className="mt-10 rounded-2xl border border-line bg-white p-5">
-        <summary className="cursor-pointer font-display text-xl font-bold text-ink">Edit customer</summary>
+      <details className="mt-10 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5">
+        <summary className="cursor-pointer text-lg font-extrabold text-(--crm-ink)">Edit customer</summary>
         <form action={saveCustomer} className="mt-4 grid gap-4 md:grid-cols-3">
           <input type="hidden" name="id" value={cid} />
           <Field label="Name *"><input name="name" required defaultValue={s("name")} className={inputCls} /></Field>
