@@ -5,6 +5,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL ?? "https://imhoq.com"),
   title: "ImHoq | Digital Marketer, Developer and AI Educator",
   description: "Imdadul Hoque Riju (ImHoq): websites, software, digital marketing and AI services, plus Dreamcatcher Academy online courses.",
+  icons: {
+    icon: [
+      { url: "/icons/crm-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/crm-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/crm-apple-180.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

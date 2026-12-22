@@ -16,6 +16,9 @@ export const metadata: Metadata = {
     apple: [{ url: "/icons/crm-apple-180.png", sizes: "180x180", type: "image/png" }],
   },
   appleWebApp: { capable: true, title: "imhoq CRM", statusBarStyle: "default" },
+  other: {
+    "apple-touch-startup-image": "/icons/splash-1170x2532.png",
+  },
 };
 export const viewport: Viewport = { themeColor: "#10201b" };
 

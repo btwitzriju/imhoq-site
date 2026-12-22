@@ -21,19 +21,49 @@ const ICONS: Record<string, ReactNode> = {
   book: <><path d="M14 8h36a4 4 0 0 1 4 4v44H18a4 4 0 0 1-4-4z" /><path d="M14 48a4 4 0 0 1 4-4h36" /></>,
   certificate: <><rect x="8" y="10" width="48" height="34" rx="4" /><circle cx="32" cy="27" r="7" /><path d="M27 33l-3 13 8-5 8 5-3-13" /></>,
   pen: <><path d="M44 8l12 12L24 52l-14 4 4-14z" /><path d="M38 14l12 12" /></>,
-  chat: <><path d="M10 12h44a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H28L14 58V48h-4a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z" /><path d="M18 28h28M18 38h18" /></>,
+  chat: <><path d="M32 6a26 26 0 0 0-22 40L6 58l12-4A26 26 0 1 0 32 6z" /><path d="M23 20c1 9 8 16 17 18l4-6-8-4-4 3c-3-2-5-4-6-7l3-4-4-6z" /></>,
+  phone: <><path d="M18 8h10l4 14-7 6a34 34 0 0 0 13 13l6-7 14 4v10a6 6 0 0 1-7 6A52 52 0 0 1 12 15a6 6 0 0 1 6-7z" /></>,
+  location: <><path d="M32 58S12 40 12 25a20 20 0 0 1 40 0c0 15-20 33-20 33z" /><circle cx="32" cy="25" r="7" /></>,
   mail: <><rect x="6" y="14" width="52" height="36" rx="4" /><path d="M6 18l26 20 26-20" /></>,
   target: <><circle cx="32" cy="32" r="24" /><circle cx="32" cy="32" r="14" /><circle cx="32" cy="32" r="4" /></>,
 };
 
+// Real, recognisable colours for each round icon badge (like the banner
+// design): WhatsApp green, video red, AI violet, and so on.
+const ICON_COLORS: Record<string, string> = {
+  chat: "#25D366", // WhatsApp green
+  mail: "#EA4335", // email red
+  contact: "#128C7E", // message teal-green
+  phone: "#34B7F1",
+  location: "#EA4335",
+  website: "#2563EB",
+  software: "#5B3DF5",
+  marketing: "#F26B1D",
+  digital: "#0E9594",
+  ai: "#7C3AED",
+  video: "#FF0000",
+  courses: "#4F46E5",
+  book: "#D97706",
+  certificate: "#B45309",
+  blog: "#0F766E",
+  pen: "#0F766E",
+  portfolio: "#D97706",
+  services: "#F26B1D",
+  about: "#128C7E",
+  target: "#DC2626",
+};
+
 function Chip({ link }: { link: HeroLink }) {
+  const colour = ICON_COLORS[link.icon] ?? "#F26B1D";
   const inner = (
     <>
-      <svg aria-hidden="true" className="h-5 w-5 shrink-0 text-ember" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">{ICONS[link.icon] ?? ICONS.services}</svg>
+      <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full shadow-sm ring-2 ring-white" style={{ backgroundColor: colour }}>
+        <svg className="h-6 w-6 text-white" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round">{ICONS[link.icon] ?? ICONS.services}</svg>
+      </span>
       <span>{link.label}</span>
     </>
   );
-  const cls = "inline-flex items-center gap-2 rounded-full border border-line bg-white/85 px-4 py-2 text-sm font-semibold text-ink shadow-sm transition-colors hover:border-ember hover:bg-white hover:text-ember";
+  const cls = "inline-flex min-h-[52px] items-center gap-2.5 rounded-full border border-line bg-white/90 py-1.5 pl-1.5 pr-5 text-sm font-semibold text-ink shadow-sm transition-colors hover:border-ember hover:bg-white hover:text-ember";
   return link.external
     ? <a href={link.href} className={cls} target="_blank" rel="noreferrer">{inner}</a>
     : <Link href={link.href} className={cls}>{inner}</Link>;
