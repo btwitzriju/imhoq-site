@@ -8,7 +8,7 @@ export default async function Contact() {
   const s = await getSettings();
   return (
     <>
-      <PageHead title="Contact" icon="contact" heroImage={s.hero_contact_url}>Tell me what you need and I will reply with a plan and a price.</PageHead>
+      <PageHead title="Contact" icon="contact">Tell me what you need and I will reply with a plan and a price.</PageHead>
       <div className={`${wrap} grid gap-12 md:grid-cols-[1.2fr_.8fr]`}>
         {dbReady() ? <EnquiryForm /> : (
           <div className="h-fit rounded-2xl border border-line p-6">

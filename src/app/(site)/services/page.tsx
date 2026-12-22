@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { PageHead, wrap } from "@/components/ui";
 import { getServices } from "@/lib/data";
-import { getSettings } from "@/lib/settings";
 export const metadata = { title: "Services | ImHoq" };
 export const dynamic = "force-dynamic";
 export default async function Services() {
-  const [services, s] = await Promise.all([getServices(), getSettings()]);
+  const services = await getServices();
   return (
     <>
-      <PageHead title="Services" icon="services" heroImage={s.hero_services_url}>Ways I can help your business grow online.</PageHead>
+      <PageHead title="Services" icon="services">Ways I can help your business grow online.</PageHead>
       <div className={`${wrap} grid md:grid-cols-2 md:gap-x-12`}>
         {services.map((s) => (
           <Link key={s.slug} href={`/services/${s.slug}`} className="group border-b border-line py-7">

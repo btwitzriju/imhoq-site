@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { PageHead, wrap } from "@/components/ui";
 import { getCourses, inr } from "@/lib/data";
-import { getSettings } from "@/lib/settings";
 export const metadata = { title: "All Courses | Dreamcatcher Academy" };
 export const dynamic = "force-dynamic";
 export default async function Courses() {
-  const [courses, s] = await Promise.all([getCourses(), getSettings()]);
+  const courses = await getCourses();
   return (
     <>
-      <PageHead title="All Courses" icon="courses" heroImage={s.hero_courses_url}>Live online classes with practical projects.</PageHead>
+      <PageHead title="All Courses" icon="courses">Live online classes with practical projects.</PageHead>
       <div className={wrap}>
         <div className="grid gap-6 md:grid-cols-3">
           {courses.map((c) => (

@@ -13,33 +13,19 @@ const ICONS: Record<string, ReactNode> = {
 };
 
 // A banner at the top of each inner page: warm gradient, dreamcatcher web rings and a page icon.
-export function PageHead({ title, children, icon = "services", heroImage }: { title: string; children?: ReactNode; icon?: string; heroImage?: string }) {
-  if (heroImage) {
-    return (
-      <section className="mx-auto max-w-6xl px-6 pt-8 md:pt-10">
-        <h1 className="sr-only">{title}</h1>
-        {children && <p className="sr-only">{children}</p>}
-        <div className="hero-banner relative aspect-video overflow-hidden rounded-3xl shadow-xl ring-1 ring-black/10 md:aspect-[21/9]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={heroImage} alt={`${title} — ImHoq`} className="hero-banner-img absolute inset-0 h-full w-full object-cover" />
-          <div aria-hidden="true" className="hero-banner-shine pointer-events-none absolute inset-0" />
-          <div aria-hidden="true" className="hero-banner-glow pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full" />
-        </div>
-      </section>
-    );
-  }
+export function PageHead({ title, children, icon = "services" }: { title: string; children?: ReactNode; icon?: string }) {
   return (
-    <section className="relative overflow-hidden border-b border-line" style={{ background: "linear-gradient(100deg,#f3f4f6 0%,#e7f0ec 60%,#dcebe3 100%)" }}>
+    <section className="relative overflow-hidden border-b border-line" style={{ background: "linear-gradient(100deg,#fde3c9 0%,#fdd6b0 55%,#fbc693 100%)" }}>
       <svg aria-hidden="true" className="pointer-events-none absolute -right-20 top-1/2 h-[440px] w-[440px] -translate-y-1/2 text-ink opacity-10" viewBox="0 0 200 200" fill="none" stroke="currentColor" strokeWidth="1.5">
         <circle cx="100" cy="100" r="90" /><circle cx="100" cy="100" r="66" /><circle cx="100" cy="100" r="42" /><circle cx="100" cy="100" r="18" />
         <path d="M100 10v180M10 100h180M36 36l128 128M164 36L36 164" />
       </svg>
-      <div className="fade-up relative mx-auto flex max-w-6xl items-center justify-between gap-8 px-6 py-14 md:py-20">
+      <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-8 px-6 py-14 md:py-20">
         <div>
           <h1 className="font-display text-4xl font-bold text-ink md:text-5xl">{title}</h1>
           {children && <p className="mt-4 max-w-2xl text-lg">{children}</p>}
         </div>
-        <svg aria-hidden="true" className="hidden h-28 w-28 shrink-0 text-main md:block" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">{ICONS[icon] ?? ICONS.services}</svg>
+        <svg aria-hidden="true" className="hidden h-28 w-28 shrink-0 text-ember md:block" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">{ICONS[icon] ?? ICONS.services}</svg>
       </div>
     </section>
   );
@@ -47,7 +33,7 @@ export function PageHead({ title, children, icon = "services", heroImage }: { ti
 export function Empty({ children }: { children: React.ReactNode }) {
   return <div className="rounded-2xl border-2 border-dashed border-line p-8 text-center">{children}</div>;
 }
-export const wrap = "mx-auto max-w-6xl px-6 section";
+export const wrap = "mx-auto max-w-6xl px-6 py-16";
 
 export async function AccountsSoon() {
   const s = await getSettings();

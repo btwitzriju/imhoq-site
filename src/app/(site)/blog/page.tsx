@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { PageHead, Empty, wrap } from "@/components/ui";
 import { getPosts } from "@/lib/data";
-import { getSettings } from "@/lib/settings";
 export const metadata = { title: "Blog | ImHoq" };
 export const dynamic = "force-dynamic";
 export default async function Blog() {
-  const [posts, s] = await Promise.all([getPosts(), getSettings()]);
+  const posts = await getPosts();
   return (
     <>
-      <PageHead title="Blog" icon="blog" heroImage={s.hero_blog_url}>Tips and guides on web, software, marketing and AI.</PageHead>
+      <PageHead title="Blog" icon="blog">Tips and guides on web, software, marketing and AI.</PageHead>
       <div className={wrap}>
         {posts.length ? (
           <div className="grid gap-6 md:grid-cols-3">{posts.map((p) => (

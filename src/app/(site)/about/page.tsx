@@ -12,7 +12,7 @@ export default async function About() {
   const body = (await getPageOverride("about"))?.body || ABOUT_DEFAULT;
   return (
     <>
-    <PageHead title="About Me" icon="about" heroImage={s.hero_about_url}>The person behind ImHoq and Dreamcatcher Academy.</PageHead>
+    <PageHead title="About Me" icon="about">The person behind ImHoq and Dreamcatcher Academy.</PageHead>
     <div className={`${wrap} grid gap-12 md:grid-cols-[1fr_300px]`}>
       <article>
         <h2 className="border-b border-line pb-2 font-display text-3xl font-bold text-ink">Imdadul Hoque Riju</h2>

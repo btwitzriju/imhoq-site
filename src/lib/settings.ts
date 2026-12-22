@@ -13,13 +13,6 @@ export const FIELDS: Field[] = [
   { key: "hero_photo_url", label: "Home page photo", section: "Images", type: "image", def: "", help: "Portrait photo in the home page top section." },
   { key: "about_photo_url", label: "About Me photo", section: "Images", type: "image", def: "" },
 
-  { key: "hero_about_url", label: "About page hero banner", section: "Hero banners", type: "image", def: "", help: "Animated banner at the top of the About page. 1600 x 900 works best. Leave empty for the built-in header." },
-  { key: "hero_services_url", label: "Services page hero banner", section: "Hero banners", type: "image", def: "", help: "Animated banner at the top of the Services page. 1600 x 900 works best." },
-  { key: "hero_portfolio_url", label: "Portfolio page hero banner", section: "Hero banners", type: "image", def: "", help: "Animated banner at the top of the Portfolio page. 1600 x 900 works best." },
-  { key: "hero_courses_url", label: "Courses page hero banner", section: "Hero banners", type: "image", def: "", help: "Animated banner at the top of the Courses page. 1600 x 900 works best." },
-  { key: "hero_blog_url", label: "Blog page hero banner", section: "Hero banners", type: "image", def: "", help: "Animated banner at the top of the Blog page. 1600 x 900 works best." },
-  { key: "hero_contact_url", label: "Contact page hero banner", section: "Hero banners", type: "image", def: "", help: "Animated banner at the top of the Contact page. 1600 x 900 works best." },
-
   { key: "home_headline", label: "Home page headline", section: "Home page", type: "textarea", def: "I help businesses grow with digital solutions and help people build future-ready skills." },
   { key: "home_subtext", label: "Home page sub-headline", section: "Home page", type: "textarea", def: "Imdadul Hoque Riju: Digital Marketer, Website Developer, Software Developer and AI Educator." },
   { key: "academy_tagline", label: "Dreamcatcher tagline", section: "Home page", type: "text", def: "Learn Skills. Build Your Future." },
