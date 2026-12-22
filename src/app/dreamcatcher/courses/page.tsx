@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { PageHead, wrap } from "@/components/ui";
+import { wrap } from "@/components/ui";
+import { PageHero } from "@/components/page-hero";
 import { getCourses, inr } from "@/lib/data";
 export const metadata = { title: "All Courses | Dreamcatcher Academy" };
 export const dynamic = "force-dynamic";
@@ -7,7 +8,11 @@ export default async function Courses() {
   const courses = await getCourses();
   return (
     <>
-      <PageHead title="All Courses" icon="courses">Live online classes with practical projects.</PageHead>
+      <PageHero title="Courses" caption="Learn skills. Build your future." links={courses.map((c) => ({
+        label: c.title,
+        href: `/dreamcatcher/courses/${c.slug}`,
+        icon: ({ "website-development": "website", "software-development": "software", "ai-video-making": "video", "digital-marketing": "marketing", "ai-tools-automation": "ai" } as Record<string, string>)[c.slug] ?? "courses",
+      }))} />
       <div className={wrap}>
         <div className="grid gap-6 md:grid-cols-3">
           {courses.map((c) => (

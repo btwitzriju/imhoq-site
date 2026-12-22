@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { PageHead, wrap } from "@/components/ui";
+import { wrap } from "@/components/ui";
+import { PageHero } from "@/components/page-hero";
 import { getServices } from "@/lib/data";
 export const metadata = { title: "Services | ImHoq" };
 export const dynamic = "force-dynamic";
@@ -7,7 +8,11 @@ export default async function Services() {
   const services = await getServices();
   return (
     <>
-      <PageHead title="Services" icon="services">Ways I can help your business grow online.</PageHead>
+      <PageHero title="Services" caption="Everything your business needs to grow online." links={services.map((s) => ({
+        label: ({ "website-development": "Website", "software-development": "Software", "digital-marketing": "Marketing", "business-digitalization": "Digitalization", "ai-automation": "AI Automation", "ai-video-production": "AI Video" } as Record<string, string>)[s.slug] ?? s.title,
+        href: `/services/${s.slug}`,
+        icon: ({ "website-development": "website", "software-development": "software", "digital-marketing": "marketing", "business-digitalization": "digital", "ai-automation": "ai", "ai-video-production": "video" } as Record<string, string>)[s.slug] ?? "services",
+      }))} />
       <div className={`${wrap} grid md:grid-cols-2 md:gap-x-12`}>
         {services.map((s) => (
           <Link key={s.slug} href={`/services/${s.slug}`} className="group border-b border-line py-7">

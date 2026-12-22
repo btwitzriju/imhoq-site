@@ -1,4 +1,5 @@
-import { PageHead, wrap } from "@/components/ui";
+import { wrap } from "@/components/ui";
+import { PageHero } from "@/components/page-hero";
 import { EnquiryForm } from "@/components/enquiry-form";
 import { grievance } from "@/lib/site";
 import { getSettings, wa } from "@/lib/settings";
@@ -8,7 +9,12 @@ export default async function Contact() {
   const s = await getSettings();
   return (
     <>
-      <PageHead title="Contact" icon="contact">Tell me what you need and I will reply with a plan and a price.</PageHead>
+      <PageHero title="Contact" caption="Let's build something great together." links={[
+        { label: "WhatsApp", href: wa(s, "Hi, I found you on imhoq.com"), icon: "chat", external: true },
+        { label: "Email", href: `mailto:${s.email}`, icon: "mail" },
+        { label: "Courses", href: "/dreamcatcher/courses", icon: "courses" },
+        { label: "Services", href: "/services", icon: "services" },
+      ]} />
       <div className={`${wrap} grid gap-12 md:grid-cols-[1.2fr_.8fr]`}>
         {dbReady() ? <EnquiryForm /> : (
           <div className="h-fit rounded-2xl border border-line p-6">

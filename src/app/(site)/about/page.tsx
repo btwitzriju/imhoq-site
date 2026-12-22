@@ -1,5 +1,6 @@
 import about from "../../../../public/images/imhoq-about.jpg";
-import { PageHead, wrap } from "@/components/ui";
+import { wrap } from "@/components/ui";
+import { PageHero } from "@/components/page-hero";
 import { getSettings } from "@/lib/settings";
 import { BrandImage } from "@/components/brand-image";
 import { RichText } from "@/components/rich-text";
@@ -12,7 +13,12 @@ export default async function About() {
   const body = (await getPageOverride("about"))?.body || ABOUT_DEFAULT;
   return (
     <>
-    <PageHead title="About Me" icon="about">The person behind ImHoq and Dreamcatcher Academy.</PageHead>
+    <PageHero title="About" caption="The person behind the pixels." photo={<BrandImage src={s.about_photo_url} fallback={about} alt="Imdadul Hoque Riju" sizes="176px" className="h-36 w-36 rounded-full border-4 border-white object-cover object-[72%_20%] shadow-lg md:h-44 md:w-44" />} links={[
+      { label: "Services", href: "/services", icon: "services" },
+      { label: "Portfolio", href: "/portfolio", icon: "portfolio" },
+      { label: "Courses", href: "/dreamcatcher/courses", icon: "courses" },
+      { label: "Contact", href: "/contact", icon: "contact" },
+    ]} />
     <div className={`${wrap} grid gap-12 md:grid-cols-[1fr_300px]`}>
       <article>
         <h2 className="border-b border-line pb-2 font-display text-3xl font-bold text-ink">Imdadul Hoque Riju</h2>

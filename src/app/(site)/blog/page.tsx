@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { PageHead, Empty, wrap } from "@/components/ui";
+import { Empty, wrap } from "@/components/ui";
+import { PageHero } from "@/components/page-hero";
 import { getPosts } from "@/lib/data";
 export const metadata = { title: "Blog | ImHoq" };
 export const dynamic = "force-dynamic";
@@ -7,7 +8,12 @@ export default async function Blog() {
   const posts = await getPosts();
   return (
     <>
-      <PageHead title="Blog" icon="blog">Tips and guides on web, software, marketing and AI.</PageHead>
+      <PageHero title="Blog" caption="Ideas that grow your business." links={[
+        { label: "All Posts", href: "/blog", icon: "blog" },
+        { label: "Courses", href: "/dreamcatcher/courses", icon: "courses" },
+        { label: "Services", href: "/services", icon: "services" },
+        { label: "Contact", href: "/contact", icon: "contact" },
+      ]} />
       <div className={wrap}>
         {posts.length ? (
           <div className="grid gap-6 md:grid-cols-3">{posts.map((p) => (

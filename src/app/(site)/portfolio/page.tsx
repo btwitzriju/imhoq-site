@@ -1,4 +1,5 @@
-import { PageHead, wrap } from "@/components/ui";
+import { wrap } from "@/components/ui";
+import { PageHero } from "@/components/page-hero";
 import { getProjects, getServices } from "@/lib/data";
 export const metadata = { title: "Portfolio | ImHoq" };
 export const dynamic = "force-dynamic";
@@ -6,7 +7,12 @@ export default async function Portfolio() {
   const [portfolio, services] = await Promise.all([getProjects(), getServices()]);
   return (
     <>
-      <PageHead title="Portfolio" icon="portfolio">A selection of the work I do.</PageHead>
+      <PageHero title="Portfolio" caption="Work that speaks louder than words." links={[
+        { label: "Website", href: "/services/website-development", icon: "website" },
+        { label: "Software", href: "/services/software-development", icon: "software" },
+        { label: "Marketing", href: "/services/digital-marketing", icon: "marketing" },
+        { label: "Contact", href: "/contact", icon: "contact" },
+      ]} />
       <div className={wrap}>
         <ul className="mb-8 flex flex-wrap gap-2">{services.map((s) => <li key={s.slug} className="rounded-full border border-line bg-white px-4 py-1.5 text-sm text-ink">{s.title}</li>)}</ul>
         <div className="grid gap-6 md:grid-cols-3">
