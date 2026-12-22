@@ -51,7 +51,7 @@ export default async function Admin() {
             <td><a href={`tel:${l.phone}`} className="underline">{l.phone}</a></td><td>{l.email}</td><td>{l.source}</td>
             <td><form action={setLeadStatus} className="flex flex-wrap gap-2"><input type="hidden" name="id" value={l.id} />
               <input name="notes" defaultValue={l.notes ?? ""} placeholder="Note" aria-label="Note" className="w-40 rounded border border-line px-2 py-1" />
-              <select name="status" defaultValue={l.status} className="rounded border border-line px-2 py-1">{["new", "contacted", "converted", "closed"].map((s) => <option key={s}>{s}</option>)}</select>
+              <select name="status" defaultValue={l.status} className="rounded border border-line px-2 py-1">{["new", "contacted", "interested", "meeting", "proposal_sent", "negotiation", "won", "lost"].map((s) => <option key={s}>{s}</option>)}</select>
               <button className="btn !px-3 !py-1 text-xs">Save</button></form>
               <form action={deleteLead} className="mt-1"><input type="hidden" name="id" value={l.id} /><ConfirmButton message="Delete this lead?" className="text-xs underline">Delete</ConfirmButton></form></td>
           </tr>))}

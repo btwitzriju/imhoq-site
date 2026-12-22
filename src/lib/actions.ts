@@ -185,7 +185,7 @@ export async function reviewPayment(fd: FormData) {
 export async function setLeadStatus(fd: FormData) {
   await requireAdmin();
   const status = String(fd.get("status"));
-  if (!["new", "contacted", "converted", "closed"].includes(status)) return;
+  if (!["new", "contacted", "interested", "meeting", "proposal_sent", "negotiation", "won", "lost"].includes(status)) return;
   await run("UPDATE leads SET status = ?, notes = ? WHERE id = ?", [status, text(fd, "notes", 1000) || null, Number(fd.get("id"))]);
   revalidatePath("/admin");
 }

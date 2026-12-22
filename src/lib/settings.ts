@@ -48,6 +48,12 @@ export const FIELDS: Field[] = [
   { key: "footer_about", label: "Footer description", section: "Footer", type: "textarea", def: "Digital solutions for businesses, and future-ready skills through Dreamcatcher Academy." },
   { key: "footer_copyright", label: "Footer copyright line", section: "Footer", type: "text", def: "© 2026 ImHoq. All rights reserved." },
 
+  { key: "crm_company_name", label: "Company name on invoices", section: "CRM", type: "text", def: "ImHoq" },
+  { key: "crm_company_address", label: "Company address on invoices", section: "CRM", type: "textarea", def: "" },
+  { key: "crm_gst_number", label: "GST number (leave empty if none)", section: "CRM", type: "text", def: "" },
+  { key: "crm_bank_details", label: "Bank details shown on invoices", section: "CRM", type: "textarea", def: "" },
+  { key: "crm_invoice_terms", label: "Default invoice terms", section: "CRM", type: "textarea", max: 2000, def: "Payment by UPI or bank transfer. Please pay by the due date." },
+
   { key: "signature_url", label: "Signature image for certificates (transparent PNG)", section: "Certificate", type: "image", def: "" },
   { key: "signer_name", label: "Certificate signer name", section: "Certificate", type: "text", def: "Imdadul Hoque Riju" },
   { key: "signer_title", label: "Certificate signer title", section: "Certificate", type: "text", def: "Dreamcatcher Academy" },

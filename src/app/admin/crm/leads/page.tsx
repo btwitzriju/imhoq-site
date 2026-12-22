@@ -1,0 +1,115 @@
+import Link from "next/link";
+import { query } from "@/lib/db";
+import { LEAD_STATUSES, LEAD_SOURCES, SERVICES, inr, dateStr, waChat } from "@/lib/crm";
+import { saveLead, deleteLeadCrm, convertLead } from "@/lib/crm-actions";
+import { ConfirmButton } from "@/components/confirm-button";
+import { CrmShell, Badge, Field, Options, Table, td, tr, inputCls, smallBtn } from "@/components/crm-ui";
+export const dynamic = "force-dynamic";
+
+type Lead = {
+  id: number; name: string; email: string | null; phone: string | null; source: string; interest: string | null;
+  message: string | null; status: string; notes: string | null; business_name: string | null; budget: number | null;
+  score: string; lost_reason: string | null; next_followup_on: string | null; assigned_to: number | null;
+  customer_id: number | null; created_at: string; assignee: string | null;
+};
+
+export default async function Leads({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; edit?: string; saved?: string; err?: string }> }) {
+  const sp = await searchParams;
+  const status = sp.status ?? "";
+  const q = (sp.q ?? "").trim().slice(0, 60);
+  const like = `%${q}%`;
+  const leads = await query<Lead>(
+    `SELECT l.*, m.name AS assignee FROM leads l LEFT JOIN crm_team_members m ON m.id = l.assigned_to
+     WHERE (? = '' OR l.status = ?) AND (? = '' OR l.name LIKE ? OR l.phone LIKE ? OR l.email LIKE ? OR l.business_name LIKE ?)
+     ORDER BY l.id DESC LIMIT 300`,
+    [status, status, q, like, like, like, like]
+  );
+  const team = await query<{ id: number; name: string }>("SELECT id, name FROM crm_team_members WHERE status = 'active' ORDER BY name");
+  const editing = sp.edit ? leads.find((l) => l.id === Number(sp.edit)) : undefined;
+  // Duplicate phone warning for the lead being edited / recently added numbers.
+  const dupes = await query<{ phone: string; n: number }>(
+    "SELECT phone, COUNT(*) AS n FROM leads WHERE phone IS NOT NULL AND phone <> '' GROUP BY phone HAVING n > 1"
+  );
+  const dupePhones = new Set(dupes.map((d) => d.phone));
+
+  return (
+    <CrmShell title="Leads" saved={sp.saved} err={sp.err}>
+      <p className="mt-2">Website enquiry and popup leads land here automatically. Students stay in <Link href="/admin/students" className="underline">Students</Link>; won leads become Customers.</p>
+      <form className="mt-4 flex flex-wrap gap-2">
+        <input name="q" defaultValue={q} placeholder="Search name, phone, email, business" className="w-full max-w-sm rounded-lg border border-line bg-white px-4 py-2.5 text-ink" />
+        <select name="status" defaultValue={status} className="rounded-lg border border-line bg-white px-3 py-2.5 text-ink">
+          <option value="">All statuses</option>
+          <Options values={LEAD_STATUSES} current={status} />
+        </select>
+        <button className="btn">Search</button>
+      </form>
+
+      <details className="mt-6 rounded-2xl border border-line bg-white p-5" open={Boolean(editing)}>
+        <summary className="cursor-pointer font-display text-xl font-bold text-ink">{editing ? `Edit lead: ${editing.name}` : "Add a lead"}</summary>
+        <form action={saveLead} className="mt-4 grid gap-4 md:grid-cols-3">
+          {editing && <input type="hidden" name="id" value={editing.id} />}
+          <Field label="Name *"><input name="name" required defaultValue={editing?.name ?? ""} className={inputCls} /></Field>
+          <Field label="Business name"><input name="business_name" defaultValue={editing?.business_name ?? ""} className={inputCls} /></Field>
+          <Field label="Phone / WhatsApp"><input name="phone" defaultValue={editing?.phone ?? ""} className={inputCls} /></Field>
+          <Field label="Email"><input name="email" type="email" defaultValue={editing?.email ?? ""} className={inputCls} /></Field>
+          <Field label="Source"><select name="source" defaultValue={editing?.source ?? "facebook"} className={inputCls}><Options values={LEAD_SOURCES} current={editing?.source} /></select></Field>
+          <Field label="Service interest"><select name="interest" defaultValue={editing?.interest ?? "Website"} className={inputCls}><Options values={SERVICES} current={editing?.interest} /></select></Field>
+          <Field label="Budget (₹)"><input name="budget" type="number" min="0" step="any" defaultValue={editing?.budget ?? ""} className={inputCls} /></Field>
+          <Field label="Status"><select name="status" defaultValue={editing?.status ?? "new"} className={inputCls}><Options values={LEAD_STATUSES} current={editing?.status} /></select></Field>
+          <Field label="Score"><select name="score" defaultValue={editing?.score ?? "warm"} className={inputCls}><Options values={["hot", "warm", "cold"]} current={editing?.score} /></select></Field>
+          <Field label="Next follow-up"><input name="next_followup_on" type="date" defaultValue={dateStr(editing?.next_followup_on)} className={inputCls} /></Field>
+          <Field label="Assigned to">
+            <select name="assigned_to" defaultValue={editing?.assigned_to ?? ""} className={inputCls}>
+              <option value="">Me (owner)</option>
+              {team.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+            </select>
+          </Field>
+          <Field label="Lost reason (if lost)"><input name="lost_reason" defaultValue={editing?.lost_reason ?? ""} className={inputCls} /></Field>
+          <Field label="Message"><textarea name="message" rows={2} defaultValue={editing?.message ?? ""} className={inputCls} /></Field>
+          <Field label="Notes"><textarea name="notes" rows={2} defaultValue={editing?.notes ?? ""} className={inputCls} /></Field>
+          <div className="flex items-end gap-2">
+            <button className="btn btn-primary">{editing ? "Save lead" : "Add lead"}</button>
+            {editing && <Link href="/admin/crm/leads" className="btn">Cancel</Link>}
+          </div>
+        </form>
+      </details>
+
+      <Table head={["Lead", "Contact", "Service / budget", "Status", "Follow-up", "Assigned", ""]}>
+        {leads.map((l) => {
+          const wa = waChat(l.phone, `Hello ${l.name}, this is Imdadul Hoque Riju from ImHoq. Thank you for your enquiry${l.interest ? ` about ${l.interest}` : ""}. When is a good time to talk?`);
+          return (
+            <tr key={l.id} className={tr}>
+              <td className={td}>
+                <strong className="text-ink">{l.name}</strong>
+                {l.business_name && <><br />{l.business_name}</>}
+                <br /><span className="text-xs">{l.source} · {dateStr(l.created_at)}</span>
+                {l.phone && dupePhones.has(l.phone) && <><br /><span className="text-xs font-semibold text-ember">Duplicate phone number</span></>}
+                {l.message && <><br /><span className="text-xs">{l.message}</span></>}
+                {l.notes && <><br /><span className="text-xs">Note: {l.notes}</span></>}
+              </td>
+              <td className={td}>
+                {l.phone && <a href={`tel:${l.phone}`} className="underline">{l.phone}</a>}
+                {l.email && <><br />{l.email}</>}
+                {wa && <><br /><a href={wa} target="_blank" rel="noreferrer" className="font-semibold text-ink underline">WhatsApp</a></>}
+              </td>
+              <td className={td}>{l.interest ?? "-"}{l.budget ? <><br />{inr(l.budget)}</> : null}<br /><Badge value={l.score} /></td>
+              <td className={td}><Badge value={l.status} />{l.lost_reason && <><br /><span className="text-xs">{l.lost_reason}</span></>}</td>
+              <td className={td}>{dateStr(l.next_followup_on) || "-"}</td>
+              <td className={td}>{l.assignee ?? "Owner"}</td>
+              <td className={td}>
+                <div className="flex flex-wrap gap-1">
+                  <Link href={`/admin/crm/leads?edit=${l.id}`} className={smallBtn}>Edit</Link>
+                  {l.customer_id
+                    ? <Link href={`/admin/crm/customers/${l.customer_id}`} className={smallBtn}>Customer</Link>
+                    : <form action={convertLead}><input type="hidden" name="id" value={l.id} /><button className={smallBtn}>Make customer</button></form>}
+                  <form action={deleteLeadCrm}><input type="hidden" name="id" value={l.id} /><ConfirmButton message="Delete this lead?" className="text-xs underline">Delete</ConfirmButton></form>
+                </div>
+              </td>
+            </tr>
+          );
+        })}
+      </Table>
+      {!leads.length && <p className="mt-3">No leads found.</p>}
+    </CrmShell>
+  );
+}

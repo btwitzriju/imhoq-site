@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 
 const tabs: [string, string][] = [
-  ["Dashboard", "/admin"], ["Site settings", "/admin/settings"], ["Courses", "/admin/courses"], ["Students", "/admin/students"], ["Clients", "/admin/clients"], ["Certificates", "/admin/certificates"],
+  ["Dashboard", "/admin"], ["CRM", "/admin/crm"], ["Site settings", "/admin/settings"], ["Courses", "/admin/courses"], ["Students", "/admin/students"], ["Clients", "/admin/clients"], ["Certificates", "/admin/certificates"],
   ["Page text", "/admin/pages"], ["Services", "/admin/services"], ["Portfolio", "/admin/portfolio"], ["Testimonials", "/admin/testimonials"], ["Book a session", "/admin/sessions"], ["Blog", "/admin/blog"],
 ];
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

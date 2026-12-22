@@ -1,0 +1,137 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { query } from "@/lib/db";
+import { TEAM_ROLES, inr, num, dateStr, label } from "@/lib/crm";
+import { saveTeamMember, addTeamPayment, deleteTeamPayment } from "@/lib/crm-actions";
+import { ConfirmButton } from "@/components/confirm-button";
+import { CrmShell, Badge, Field, Options, Table, td, tr, inputCls, smallBtn, Stat } from "@/components/crm-ui";
+export const dynamic = "force-dynamic";
+
+export default async function TeamMemberDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; err?: string }> }) {
+  const { id } = await params;
+  const sp = await searchParams;
+  const mid = Number(id);
+  const m = (await query<Record<string, unknown>>("SELECT * FROM crm_team_members WHERE id = ?", [mid]))[0];
+  if (!m) notFound();
+  const [payments, tasks, leads, projects, followups] = await Promise.all([
+    query<{ id: number; period_label: string; amount: number; paid_on: string; method: string; notes: string | null }>(
+      "SELECT id, period_label, amount, paid_on, method, notes FROM crm_team_payments WHERE member_id = ? ORDER BY paid_on DESC, id DESC", [mid]),
+    query<{ id: number; title: string; priority: string; status: string; due_on: string | null }>(
+      "SELECT id, title, priority, status, due_on FROM crm_team_tasks WHERE assigned_to = ? ORDER BY status = 'done', due_on IS NULL, due_on", [mid]),
+    query<{ id: number; name: string; status: string }>("SELECT id, name, status FROM leads WHERE assigned_to = ? ORDER BY id DESC LIMIT 50", [mid]),
+    query<{ id: number; name: string; status: string; deadline: string | null }>(
+      "SELECT id, name, status, deadline FROM crm_projects WHERE assigned_to = ? ORDER BY id DESC", [mid]),
+    query<{ id: number; type: string; due_on: string; status: string }>(
+      "SELECT id, type, due_on, status FROM crm_followups WHERE assigned_to = ? AND status = 'pending' ORDER BY due_on", [mid]),
+  ]);
+  const thisMonth = new Date().toISOString().slice(0, 7);
+  const paidMonth = payments.filter((p) => dateStr(p.paid_on).startsWith(thisMonth)).reduce((s, p) => s + num(p.amount), 0);
+  const pending = m.pay_type === "monthly" ? Math.max(0, num(m.pay_amount) - paidMonth) : 0;
+  const today = new Date().toISOString().slice(0, 10);
+  const s = (k: string) => (m[k] == null ? "" : String(m[k]));
+
+  return (
+    <CrmShell title={String(m.name)} saved={sp.saved} err={sp.err}>
+      <p className="mt-2">{s("role")} · {s("phone")}{s("email") ? ` · ${s("email")}` : ""}{m.joined_on ? ` · joined ${dateStr(m.joined_on)}` : ""} · {inr(num(m.pay_amount))} {m.pay_type === "monthly" ? "/ month" : "/ project"}</p>
+      <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Stat label="Paid this month" value={inr(paidMonth)} />
+        <Stat label="Salary pending" value={m.pay_type === "monthly" ? inr(pending) : "-"} />
+        <Stat label="Open tasks" value={String(tasks.filter((t) => t.status !== "done").length)} />
+        <Stat label="Assigned leads" value={String(leads.length)} />
+      </div>
+
+      <h2 className="mt-10 font-display text-2xl font-bold text-ink">Salary / payments</h2>
+      {payments.length ? (
+        <Table head={["Period", "Date", "Amount", "Method", "Notes", ""]}>
+          {payments.map((p) => (
+            <tr key={p.id} className={tr}>
+              <td className={td}>{p.period_label}</td><td className={td}>{dateStr(p.paid_on)}</td>
+              <td className={td}>{inr(p.amount)}</td><td className={td}>{label(p.method)}</td><td className={td}>{p.notes ?? ""}</td>
+              <td className={td}>
+                <form action={deleteTeamPayment}>
+                  <input type="hidden" name="id" value={p.id} /><input type="hidden" name="member_id" value={mid} />
+                  <ConfirmButton message="Delete this payment entry?" className="text-xs underline">Delete</ConfirmButton>
+                </form>
+              </td>
+            </tr>
+          ))}
+        </Table>
+      ) : <p className="mt-3">No payments recorded yet.</p>}
+      <form action={addTeamPayment} className="mt-4 grid gap-4 md:grid-cols-4">
+        <input type="hidden" name="member_id" value={mid} />
+        <Field label="Period"><input name="period_label" defaultValue={thisMonth} placeholder="2026-12 or project name" className={inputCls} /></Field>
+        <Field label="Amount (₹) *"><input name="amount" type="number" min="0" step="any" required defaultValue={pending || ""} className={inputCls} /></Field>
+        <Field label="Date"><input name="paid_on" type="date" defaultValue={today} className={inputCls} /></Field>
+        <Field label="Method">
+          <select name="method" defaultValue="upi" className={inputCls}>
+            <option value="upi">UPI</option><option value="bank">Bank</option><option value="cash">Cash</option><option value="other">Other</option>
+          </select>
+        </Field>
+        <div className="flex items-end"><button className="btn btn-primary">Add payment</button></div>
+      </form>
+
+      <h2 className="mt-10 font-display text-2xl font-bold text-ink">Assigned work</h2>
+      {tasks.length > 0 && (
+        <Table head={["Task", "Priority", "Status", "Due"]}>
+          {tasks.map((t) => (
+            <tr key={t.id} className={tr}>
+              <td className={td}>{t.title}</td><td className={td}><Badge value={t.priority} /></td>
+              <td className={td}><Badge value={t.status} /></td><td className={td}>{dateStr(t.due_on) || "-"}</td>
+            </tr>
+          ))}
+        </Table>
+      )}
+      {projects.length > 0 && (
+        <Table head={["Project", "Status", "Deadline", ""]}>
+          {projects.map((p) => (
+            <tr key={p.id} className={tr}>
+              <td className={td}>{p.name}</td><td className={td}><Badge value={p.status} /></td>
+              <td className={td}>{dateStr(p.deadline) || "-"}</td>
+              <td className={td}><Link href={`/admin/crm/projects/${p.id}`} className={smallBtn}>Open</Link></td>
+            </tr>
+          ))}
+        </Table>
+      )}
+      {leads.length > 0 && (
+        <Table head={["Lead", "Status"]}>
+          {leads.map((l) => (
+            <tr key={l.id} className={tr}><td className={td}>{l.name}</td><td className={td}><Badge value={l.status} /></td></tr>
+          ))}
+        </Table>
+      )}
+      {followups.length > 0 && (
+        <Table head={["Follow-up", "Type", "Status"]}>
+          {followups.map((f) => (
+            <tr key={f.id} className={tr}><td className={td}>{dateStr(f.due_on)}</td><td className={td}>{label(f.type)}</td><td className={td}><Badge value={f.status} /></td></tr>
+          ))}
+        </Table>
+      )}
+      {!tasks.length && !projects.length && !leads.length && !followups.length && <p className="mt-3">No work assigned yet.</p>}
+
+      <details className="mt-10 rounded-2xl border border-line bg-white p-5">
+        <summary className="cursor-pointer font-display text-xl font-bold text-ink">Edit member</summary>
+        <form action={saveTeamMember} className="mt-4 grid gap-4 md:grid-cols-3">
+          <input type="hidden" name="id" value={mid} />
+          <Field label="Name *"><input name="name" required defaultValue={s("name")} className={inputCls} /></Field>
+          <Field label="Role"><select name="role" defaultValue={s("role")} className={inputCls}><Options values={TEAM_ROLES} current={s("role")} /></select></Field>
+          <Field label="Phone / WhatsApp"><input name="phone" defaultValue={s("phone")} className={inputCls} /></Field>
+          <Field label="Email"><input name="email" type="email" defaultValue={s("email")} className={inputCls} /></Field>
+          <Field label="Joining date"><input name="joined_on" type="date" defaultValue={dateStr(m.joined_on)} className={inputCls} /></Field>
+          <Field label="Pay type">
+            <select name="pay_type" defaultValue={s("pay_type")} className={inputCls}>
+              <option value="monthly">Monthly salary</option><option value="per_project">Per project</option>
+            </select>
+          </Field>
+          <Field label="Salary / rate (₹)"><input name="pay_amount" type="number" min="0" step="any" defaultValue={num(m.pay_amount)} className={inputCls} /></Field>
+          <Field label="Status">
+            <select name="status" defaultValue={s("status")} className={inputCls}>
+              <option value="active">Active</option><option value="inactive">Inactive</option>
+            </select>
+          </Field>
+          <Field label="Notes"><textarea name="notes" rows={2} defaultValue={s("notes")} className={inputCls} /></Field>
+          <div className="flex items-end"><button className="btn btn-primary">Save member</button></div>
+        </form>
+      </details>
+    </CrmShell>
+  );
+}
