@@ -25,6 +25,7 @@ export default async function Contact() {
         <div className="grid content-start gap-4">
           <a className="btn btn-primary w-fit" href={wa(s, "Hi, I found you on imhoq.com")}>Message on WhatsApp</a>
           <a className="btn w-fit" href={s.facebook_url}>Facebook</a>
+          <a className="btn w-fit" href={s.instagram_url}>Instagram</a>
           <div className="mt-4 rounded-2xl border border-line p-5 text-sm">
             <p className="font-semibold text-ink">{grievance.designation}</p>
             <p>{grievance.name}, {s.phone}, {s.email}</p>

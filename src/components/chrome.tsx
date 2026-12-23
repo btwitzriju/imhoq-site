@@ -48,6 +48,7 @@ export async function Footer() {
           <a href={`mailto:${s.email}`} className="hover:text-white">{s.email}</a>
           <a href={wa(s, "Hi, I found you on imhoq.com")} className="hover:text-white">WhatsApp</a>
           <a href={s.facebook_url} className="hover:text-white">Facebook</a>
+          <a href={s.instagram_url} className="hover:text-white">Instagram</a>
           {s.whatsapp_group_link && <a href={s.whatsapp_group_link} className="hover:text-white">WhatsApp group</a>}
           <p className="mt-3 font-semibold text-white">Policies</p>
           <Link href="/privacy" className="hover:text-white">Privacy Policy</Link>

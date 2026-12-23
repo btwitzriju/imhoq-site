@@ -2,12 +2,13 @@
 export const site = {
   name: "ImHoq",
   fullName: "Imdadul Hoque Riju",
-  whatsapp: "919883681819", // digits with country code, e.g. 91XXXXXXXXXX
-  email: "imhoq@yahoo.com",
-  phone: "9883681819",
+  whatsapp: "917872592625", // digits with country code, e.g. 91XXXXXXXXXX
+  email: "hello@imhoq.com",
+  phone: "7872592625",
   upiId: "imdadultechnology@ybl", // payments by UPI; admin can change this later
   payeeName: "ImHoq",
-  facebook: "https://www.facebook.com/btwitzimu/",
+  facebook: "https://www.facebook.com/profile.php?id=61593379142144",
+  instagram: "https://www.instagram.com/im_hoq/",
 };
 export const nav = [
   ["Home", "/"], ["About Me", "/about"], ["Services", "/services"], ["Portfolio", "/portfolio"],

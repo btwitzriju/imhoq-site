@@ -22,6 +22,7 @@ export const FIELDS: Field[] = [
   { key: "whatsapp_number", label: "WhatsApp number (digits with country code, e.g. 919883681819)", section: "Contact", type: "digits", def: site.whatsapp },
   { key: "whatsapp_group_link", label: "WhatsApp group link", section: "Contact", type: "url", def: "", help: "Shown in the footer when filled." },
   { key: "facebook_url", label: "Facebook link", section: "Contact", type: "url", def: site.facebook },
+  { key: "instagram_url", label: "Instagram link", section: "Contact", type: "url", def: site.instagram },
 
   { key: "upi_id", label: "UPI ID for payments", section: "Payment", type: "upi", def: site.upiId },
   { key: "payee_name", label: "Name shown in the UPI app", section: "Payment", type: "text", def: site.payeeName },
