@@ -10,17 +10,17 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
-      { url: "/icons/crm-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/crm-512.png", sizes: "512x512", type: "image/png" },
+      { url: "/icons/crm-192.png?v=2", sizes: "192x192", type: "image/png" },
+      { url: "/icons/crm-512.png?v=2", sizes: "512x512", type: "image/png" },
     ],
-    apple: [{ url: "/icons/crm-apple-180.png", sizes: "180x180", type: "image/png" }],
+    apple: [{ url: "/icons/crm-apple-180.png?v=2", sizes: "180x180", type: "image/png" }],
   },
   appleWebApp: { capable: true, title: "imhoq CRM", statusBarStyle: "default" },
   other: {
-    "apple-touch-startup-image": "/icons/splash-1170x2532.png",
+    "apple-touch-startup-image": "/icons/splash-1170x2532.png?v=2",
   },
 };
-export const viewport: Viewport = { themeColor: "#10201b" };
+export const viewport: Viewport = { themeColor: "#0a1f5c" };
 
 async function badgeCounts() {
   try {

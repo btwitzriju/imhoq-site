@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
-// Hero band for inner pages, in the website's peach/orange colours.
+// Hero band for inner pages, in the logo's navy/blue/red colours.
 // The small related icons are real links: clicking one opens that page.
 export type HeroLink = { label: string; href: string; icon: string; external?: boolean };
 
@@ -38,23 +38,23 @@ const ICON_COLORS: Record<string, string> = {
   location: "#EA4335",
   website: "#2563EB",
   software: "#5B3DF5",
-  marketing: "#F26B1D",
+  marketing: "#e11423",
   digital: "#0E9594",
   ai: "#7C3AED",
   video: "#FF0000",
   courses: "#4F46E5",
-  book: "#D97706",
-  certificate: "#B45309",
+  book: "#0066cc",
+  certificate: "#E11423",
   blog: "#0F766E",
   pen: "#0F766E",
-  portfolio: "#D97706",
-  services: "#F26B1D",
+  portfolio: "#0066cc",
+  services: "#e11423",
   about: "#128C7E",
   target: "#DC2626",
 };
 
 function Chip({ link }: { link: HeroLink }) {
-  const colour = ICON_COLORS[link.icon] ?? "#F26B1D";
+  const colour = ICON_COLORS[link.icon] ?? "#e11423";
   const inner = (
     <>
       <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full shadow-sm ring-2 ring-white" style={{ backgroundColor: colour }}>
@@ -74,7 +74,7 @@ export function PageHero({ title, caption, links, photo }: { title: string; capt
   const captionMain = dot > 0 ? caption.slice(0, dot + 1) : caption;
   const captionAccent = dot > 0 ? caption.slice(dot + 2) : "";
   return (
-    <section className="relative overflow-hidden border-b border-line" style={{ background: "linear-gradient(100deg,#fff1e3 0%,#fde3c9 55%,#fbc693 100%)" }}>
+    <section className="relative overflow-hidden border-b border-line" style={{ background: "linear-gradient(100deg,#eaf2fe 0%,#dbeafe 55%,#bfdbfe 100%)" }}>
       <style>{`@keyframes heroTextIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}.hero-text-in{animation:heroTextIn .7s ease both}.hero-text-in-late{animation:heroTextIn .7s ease .15s both}@media (prefers-reduced-motion:reduce){.hero-text-in,.hero-text-in-late{animation:none}}`}</style>
       <svg aria-hidden="true" className="pointer-events-none absolute -right-20 top-1/2 h-[440px] w-[440px] -translate-y-1/2 text-ink opacity-10" viewBox="0 0 200 200" fill="none" stroke="currentColor" strokeWidth="1.5">
         <circle cx="100" cy="100" r="90" /><circle cx="100" cy="100" r="66" /><circle cx="100" cy="100" r="42" /><circle cx="100" cy="100" r="18" />

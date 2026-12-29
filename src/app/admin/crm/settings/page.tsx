@@ -64,7 +64,7 @@ export default async function CrmSettings({ searchParams }: { searchParams: Prom
                 if (f.type === "toggle")
                   return (
                     <label key={f.key} className="flex items-center gap-3 text-sm font-semibold text-(--crm-ink)">
-                      <input type="checkbox" name={f.key} defaultChecked={s[f.key] === "true"} className="h-5 w-5 accent-[#0b6b4f]" /> {f.label}
+                      <input type="checkbox" name={f.key} defaultChecked={s[f.key] === "true"} className="h-5 w-5 accent-[#0066cc]" /> {f.label}
                     </label>
                   );
                 const wide = f.type === "textarea";

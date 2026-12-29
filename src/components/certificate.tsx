@@ -17,7 +17,7 @@ export function Certificate({ studentName, courseTitle, certificateNo, issuedOn,
         <div className="cert-f">
           <div><b>{issuedOn}</b><span className="cert-line">Date of issue</span></div>
           <div>
-            <svg className="cert-seal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#f26b1d" strokeWidth="4" /><circle cx="50" cy="50" r="38" fill="#d8a24f" opacity=".25" /><circle cx="50" cy="50" r="38" fill="none" stroke="#d8a24f" strokeWidth="1.5" /><text x="50" y="58" textAnchor="middle" fontFamily="Fraunces,serif" fontWeight="700" fontSize="26" fill="#1c2033">DC</text></svg>
+            <svg className="cert-seal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#e11423" strokeWidth="4" /><circle cx="50" cy="50" r="38" fill="#0066cc" opacity=".25" /><circle cx="50" cy="50" r="38" fill="none" stroke="#0066cc" strokeWidth="1.5" /><text x="50" y="58" textAnchor="middle" fontFamily="Fraunces,serif" fontWeight="700" fontSize="26" fill="#0a1f5c">DC</text></svg>
             <span>No. {certificateNo}</span>
           </div>
           <div>

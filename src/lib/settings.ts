@@ -8,7 +8,7 @@ export type Field = { key: string; label: string; section: string; type: FieldTy
 
 // Every editable item of the site. An empty value in the database means "use the built-in default".
 export const FIELDS: Field[] = [
-  { key: "logo_url", label: "ImHoq logo", section: "Images", type: "image", def: "", help: "Header and footer logo. A transparent PNG works best." },
+  { key: "logo_url", label: "ImHoq logo", section: "Images", type: "image", def: "", help: "Not used: header and footer show the built-in imhoq logo." },
   { key: "academy_logo_url", label: "Dreamcatcher Academy logo", section: "Images", type: "image", def: "" },
   { key: "hero_photo_url", label: "Home page photo", section: "Images", type: "image", def: "", help: "Portrait photo in the home page top section." },
   { key: "about_photo_url", label: "About Me photo", section: "Images", type: "image", def: "" },

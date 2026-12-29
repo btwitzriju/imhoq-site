@@ -1,8 +1,6 @@
 import Link from "next/link";
-import logo from "../../public/images/imhoq-logo.png";
 import { nav } from "@/lib/site";
 import { getSettings, wa } from "@/lib/settings";
-import { BrandImage } from "./brand-image";
 import { currentUser } from "@/lib/auth";
 import { MobileNav } from "./mobile-nav";
 
@@ -11,14 +9,14 @@ export async function Header() {
   const [ctaLabel, ctaHref] = !user ? ["Client Login", "/client/login"] : user.role === "admin" ? ["Admin", "/admin"] : user.role === "client" ? ["My area", "/client"] : ["My account", "/dreamcatcher/account"];
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-white">
-      <div className="bg-ember py-1.5 text-center text-[13px] font-semibold text-ink">
+      <div className="bg-ember py-1.5 text-center text-[13px] font-semibold text-white">
         <a href={`tel:${s.phone}`} aria-label={`Call ${s.phone}`} className="inline-flex items-center gap-2">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
           {s.phone}
         </a>
       </div>
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-2.5">
-        <Link href="/" aria-label="Home"><BrandImage src={s.logo_url} fallback={logo} alt="ImHoq" priority className="h-12 w-auto" /></Link>
+        <Link href="/" aria-label="Home">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/images/imhoq-logo.svg" alt="imhoq Digital Services" className="h-12 w-auto" /></Link>
         <nav aria-label="Main" className="hidden items-center gap-6 text-[15px] lg:flex">
           {nav.map(([label, href]) => <Link key={href} href={href} className="hover:text-ember">{label}</Link>)}
           <Link href={ctaHref} className="btn !px-5 !py-2 text-sm">{ctaLabel}</Link>
@@ -35,7 +33,7 @@ export async function Footer() {
     <footer className="bg-ink text-[#d3d6e6]">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-3">
         <div>
-          <span className="inline-block rounded-xl bg-white p-2"><BrandImage src={s.logo_url} fallback={logo} alt="ImHoq" className="h-10 w-auto" /></span>
+          <span className="inline-block rounded-xl bg-white p-2">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/images/imhoq-logo.svg" alt="imhoq Digital Services" className="h-10 w-auto" /></span>
           <p className="mt-4 max-w-xs">{s.footer_about}</p>
         </div>
         <div className="grid content-start gap-2">

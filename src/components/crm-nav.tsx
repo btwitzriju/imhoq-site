@@ -62,9 +62,9 @@ export function CrmNav({ followDue = 0, teamOverdue = 0 }: { followDue?: number;
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="crm-sidebar sticky top-0 hidden h-dvh w-60 shrink-0 flex-col bg-[#10201b] text-white md:flex">
+      <aside className="crm-sidebar sticky top-0 hidden h-dvh w-60 shrink-0 flex-col bg-[#0a1f5c] text-white md:flex">
         <div className="px-5 pb-2 pt-6">
-          <div className="text-2xl font-extrabold tracking-tight">imhoq<span className="text-emerald-400">.</span></div>
+          <span className="inline-block rounded-xl bg-white p-2">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/images/imhoq-logo.svg" alt="imhoq Digital Services" className="h-9 w-auto" /></span>
           <div className="mt-0.5 text-xs font-semibold text-white/50">CRM · imhoq.com</div>
         </div>
         <nav aria-label="CRM" className="mt-4 flex-1 space-y-1 overflow-y-auto px-3">
@@ -78,13 +78,13 @@ export function CrmNav({ followDue = 0, teamOverdue = 0 }: { followDue?: number;
               <Icon name={t.icon} />
               <span className="flex-1">{t.label}</span>
               {t.badge > 0 && (
-                <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-extrabold text-[#10201b]">{t.badge}</span>
+                <span className="rounded-full bg-[#e11423] px-2 py-0.5 text-[11px] font-extrabold text-white">{t.badge}</span>
               )}
             </Link>
           ))}
         </nav>
         <div className="p-4">
-          <Link href="/admin/crm/leads" className="flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-extrabold text-white hover:bg-emerald-400">
+          <Link href="/admin/crm/leads" className="flex items-center justify-center gap-2 rounded-xl bg-[#0066cc] px-4 py-3 text-sm font-extrabold text-white hover:bg-[#0052a3]">
             <Icon name="plus" size={18} /> Add lead
           </Link>
           <Link href="/admin" className="mt-3 block text-center text-xs font-semibold text-white/50 hover:text-white">← Website admin</Link>
@@ -104,7 +104,7 @@ export function CrmNav({ followDue = 0, teamOverdue = 0 }: { followDue?: number;
               >
                 <Icon name={t.icon} size={22} />
                 {t.label}
-                {t.badge > 0 && <span className="absolute right-2 top-1 rounded-full bg-amber-400 px-1.5 text-[10px] font-extrabold text-[#10201b]">{t.badge}</span>}
+                {t.badge > 0 && <span className="absolute right-2 top-1 rounded-full bg-[#e11423] px-1.5 text-[10px] font-extrabold text-white">{t.badge}</span>}
               </Link>
             ))}
             <Link href="/admin" className="flex flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-[11px] font-semibold text-(--crm-dim)">
@@ -134,7 +134,7 @@ export function CrmNav({ followDue = 0, teamOverdue = 0 }: { followDue?: number;
             <Icon name="more" size={22} />
             More
             {(followDue > 0 || teamOverdue > 0) && (
-              <span className="absolute right-[22%] top-1 h-2 w-2 rounded-full bg-amber-400" aria-label="items due" />
+              <span className="absolute right-[22%] top-1 h-2 w-2 rounded-full bg-[#e11423]" aria-label="items due" />
             )}
           </button>
         </div>

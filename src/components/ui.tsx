@@ -12,10 +12,10 @@ const ICONS: Record<string, ReactNode> = {
   pay: <><circle cx="32" cy="32" r="24" /><path d="M22 22h20M22 30h20M26 22c10 0 12 14 0 14l12 12" /></>,
 };
 
-// A banner at the top of each inner page: warm gradient, dreamcatcher web rings and a page icon.
+// A banner at the top of each inner page: blue gradient, dreamcatcher web rings and a page icon.
 export function PageHead({ title, children, icon = "services" }: { title: string; children?: ReactNode; icon?: string }) {
   return (
-    <section className="relative overflow-hidden border-b border-line" style={{ background: "linear-gradient(100deg,#fde3c9 0%,#fdd6b0 55%,#fbc693 100%)" }}>
+    <section className="relative overflow-hidden border-b border-line" style={{ background: "linear-gradient(100deg,#dbeafe 0%,#eaf2fe 55%,#bfdbfe 100%)" }}>
       <svg aria-hidden="true" className="pointer-events-none absolute -right-20 top-1/2 h-[440px] w-[440px] -translate-y-1/2 text-ink opacity-10" viewBox="0 0 200 200" fill="none" stroke="currentColor" strokeWidth="1.5">
         <circle cx="100" cy="100" r="90" /><circle cx="100" cy="100" r="66" /><circle cx="100" cy="100" r="42" /><circle cx="100" cy="100" r="18" />
         <path d="M100 10v180M10 100h180M36 36l128 128M164 36L36 164" />

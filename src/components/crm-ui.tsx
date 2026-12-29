@@ -41,7 +41,7 @@ export function Stat({
       <div className={`crm-num mt-1 text-2xl font-extrabold tracking-tight ${dark ? "text-white" : tone === "warn" ? "text-(--crm-warn)" : tone === "accent" ? "text-(--crm-accent)" : "text-(--crm-ink)"}`}>{value}</div>
     </>
   );
-  const cls = dark ? "block rounded-2xl bg-[#10201b] p-4" : "crm-card block hover:bg-(--crm-surface2)";
+  const cls = dark ? "block rounded-2xl bg-[#0a1f5c] p-4" : "crm-card block hover:bg-(--crm-surface2)";
   return href ? <Link href={href} className={cls}>{inner}</Link> : <div className={cls}>{inner}</div>;
 }
 
