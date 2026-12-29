@@ -64,7 +64,11 @@ export async function updateLeadStatus(fd: FormData) {
     notes || null,
     lid,
   ]);
-  back("/admin/crm/leads", "msg=" + encodeURIComponent("Status save hoyeche."));
+  const rq = t(fd, "return_q", 60), rs = t(fd, "return_status", 20);
+  const qs = new URLSearchParams({ msg: "Status saved.", updated: String(lid) });
+  if (rq) qs.set("q", rq);
+  if (rs) qs.set("status", rs);
+  back("/admin/crm/leads", `${qs.toString()}#lead-${lid}`);
 }
 export async function deleteLeadCrm(fd: FormData) {
   await requireAdmin();

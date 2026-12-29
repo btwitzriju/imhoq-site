@@ -19,7 +19,7 @@ type Lead = {
   customer_id: number | null; created_at: string; assignee: string | null;
 };
 
-export default async function Leads({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; edit?: string; saved?: string; err?: string; msg?: string }> }) {
+export default async function Leads({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; edit?: string; saved?: string; err?: string; msg?: string; updated?: string }> }) {
   const sp = await searchParams;
   const status = sp.status ?? "";
   const q = (sp.q ?? "").trim().slice(0, 60);
@@ -100,14 +100,17 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
         {leads.map((l) => {
           const wa = waChat(l.phone, `Hello ${l.name}, this is Imdadul Hoque Riju from ImHoq. Thank you for your enquiry${l.interest ? ` about ${l.interest}` : ""}. When is a good time to talk?`);
           return (
-            <tr key={l.id} className={tr}>
+            <tr key={l.id} id={`lead-${l.id}`} className={`${tr} scroll-mt-24 ${sp.updated === String(l.id) ? "outline-2 outline-(--crm-accent) [&>td]:bg-(--crm-soft)" : ""}`}>
               <td className={td}>
-                <strong className="text-(--crm-ink)">{l.name}</strong>
-                {l.business_name && <><br />{l.business_name}</>}
+                <strong className="text-base text-(--crm-ink)">{l.name}</strong>
+                {sp.updated === String(l.id) && <span className="ml-2 rounded-full bg-(--crm-accent) px-2 py-0.5 text-[11px] font-bold text-white">Updated</span>}
+                {l.phone && <><br /><a href={`tel:${l.phone}`} className="font-bold text-(--crm-accent) underline">{l.phone}</a></>}
                 <br /><span className="text-xs">{l.source} · {dateStr(l.created_at)}</span>
                 {l.phone && dupePhones.has(l.phone) && <><br /><span className="text-xs font-semibold text-(--crm-warn)">Duplicate phone number</span></>}
                 {l.message && <><br /><span className="text-xs">{l.message}</span></>}
-                {l.notes && <><br /><span className="text-xs">Note: {l.notes}</span></>}
+                {l.notes && l.notes.split("\n").filter(Boolean).map((line, i) => /^\[\d{4}-\d{2}-\d{2}\]/.test(line)
+                  ? <span key={i} className="mt-1.5 block rounded-lg bg-amber-100 px-2.5 py-1.5 text-sm font-bold text-amber-900 ring-1 ring-amber-300">{line}</span>
+                  : <span key={i} className="mt-1 block text-xs text-(--crm-dim)">{line}</span>)}
               </td>
               <td className={td}>
                 {l.phone && <a href={`tel:${l.phone}`} className="underline">{l.phone}</a>}
@@ -117,7 +120,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
               <td className={td}>{l.interest ?? "-"}{l.budget ? <><br />{inr(l.budget)}</> : null}<br /><Badge value={l.score} /></td>
               <td className={td}>
                 <form action={updateLeadStatus} className="grid min-w-44 gap-1.5">
-                  <input type="hidden" name="id" value={l.id} />
+                  <input type="hidden" name="id" value={l.id} /><input type="hidden" name="return_q" value={q} /><input type="hidden" name="return_status" value={status} />
                   <select name="status" defaultValue={l.status} aria-label="Lead status" className="w-full rounded-lg border border-(--crm-border) bg-(--crm-surface) px-2 py-1.5 text-sm font-semibold text-(--crm-ink)">
                     {LEAD_STATUSES.map((st) => <option key={st} value={st}>{STATUS_LABELS[st] ?? st}</option>)}
                   </select>
@@ -133,8 +136,8 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
                   <Link href={`/admin/crm/leads?edit=${l.id}`} className={smallBtn}>Edit</Link>
                   {l.customer_id
                     ? <Link href={`/admin/crm/customers/${l.customer_id}`} className={smallBtn}>Customer</Link>
-                    : <form action={convertLead}><input type="hidden" name="id" value={l.id} /><button className={smallBtn}>Make customer</button></form>}
-                  <form action={deleteLeadCrm}><input type="hidden" name="id" value={l.id} /><ConfirmButton message="Delete this lead?" className="text-xs underline">Delete</ConfirmButton></form>
+                    : <form action={convertLead}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="return_q" value={q} /><input type="hidden" name="return_status" value={status} /><button className={smallBtn}>Make customer</button></form>}
+                  <form action={deleteLeadCrm}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="return_q" value={q} /><input type="hidden" name="return_status" value={status} /><ConfirmButton message="Delete this lead?" className="text-xs underline">Delete</ConfirmButton></form>
                 </div>
               </td>
             </tr>
