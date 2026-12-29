@@ -6,9 +6,9 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { CrmShell, Badge, Field, Options, Table, td, tr, inputCls, smallBtn, waBtn } from "@/components/crm-ui";
 export const dynamic = "force-dynamic";
 const STATUS_LABELS: Record<string, string> = {
-  new: "Notun", contacted: "Message/call korechi", interested: "Interested",
-  meeting: "Meeting hobe", proposal_sent: "Proposal pathiyechi",
-  negotiation: "Dor-dam cholche", won: "Client hoyeche", lost: "Hobe na",
+  new: "New", contacted: "Contacted", interested: "Interested",
+  meeting: "Meeting", proposal_sent: "Proposal Sent",
+  negotiation: "Negotiation", won: "Won (Client)", lost: "Lost",
 };
 
 
@@ -96,7 +96,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
         </form>
       </details>
 
-      <Table head={["Lead", "Contact", "Service / budget", "Status / ki boleche", "Follow-up", "Assigned", ""]}>
+      <Table head={["Lead", "Contact", "Service / budget", "Status / Reply", "Follow-up", "Assigned", ""]}>
         {leads.map((l) => {
           const wa = waChat(l.phone, `Hello ${l.name}, this is Imdadul Hoque Riju from ImHoq. Thank you for your enquiry${l.interest ? ` about ${l.interest}` : ""}. When is a good time to talk?`);
           return (
@@ -121,8 +121,8 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
                   <select name="status" defaultValue={l.status} aria-label="Lead status" className="w-full rounded-lg border border-(--crm-border) bg-(--crm-surface) px-2 py-1.5 text-sm font-semibold text-(--crm-ink)">
                     {LEAD_STATUSES.map((st) => <option key={st} value={st}>{STATUS_LABELS[st] ?? st}</option>)}
                   </select>
-                  <input name="said" placeholder="Ki boleche likho..." aria-label="Ki boleche" className="w-full rounded-lg border border-(--crm-border) bg-(--crm-surface) px-2 py-1.5 text-sm text-(--crm-ink)" />
-                  <button className="btn btn-primary !px-3 !py-1.5 text-xs">Status save</button>
+                  <input name="said" placeholder="What did they say..." aria-label="What did they say" className="w-full rounded-lg border border-(--crm-border) bg-(--crm-surface) px-2 py-1.5 text-sm text-(--crm-ink)" />
+                  <button className="btn btn-primary !px-3 !py-1.5 text-xs">Save status</button>
                 </form>
                 {l.lost_reason && <span className="text-xs">{l.lost_reason}</span>}
               </td>
