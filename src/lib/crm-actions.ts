@@ -45,6 +45,27 @@ export async function saveLead(fd: FormData) {
   }
   back("/admin/crm/leads");
 }
+// Quick status + "ki boleche" note update from the leads list row.
+export async function updateLeadStatus(fd: FormData) {
+  await requireAdmin();
+  const lid = id(fd);
+  const status = t(fd, "status", 20);
+  const said = t(fd, "said", 500);
+  if (!lid) err("/admin/crm/leads", "Lead not found.");
+  const lead = (await query<{ notes: string | null }>("SELECT notes FROM leads WHERE id = ?", [lid]))[0];
+  if (!lead) err("/admin/crm/leads", "Lead not found.");
+  let notes = lead.notes ?? "";
+  if (said) {
+    const day = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    notes = (`[${day}] ${said}` + (notes ? `\n${notes}` : "")).slice(0, 2000);
+  }
+  await run("UPDATE leads SET status = ?, notes = ? WHERE id = ?", [
+    (LEAD_STATUSES as readonly string[]).includes(status) ? status : "new",
+    notes || null,
+    lid,
+  ]);
+  back("/admin/crm/leads", "msg=" + encodeURIComponent("Status save hoyeche."));
+}
 export async function deleteLeadCrm(fd: FormData) {
   await requireAdmin();
   await run("DELETE FROM leads WHERE id = ?", [id(fd)]);

@@ -1,10 +1,16 @@
 import Link from "next/link";
 import { query } from "@/lib/db";
 import { LEAD_STATUSES, LEAD_SOURCES, SERVICES, inr, dateStr, waChat } from "@/lib/crm";
-import { saveLead, deleteLeadCrm, convertLead, importLeadsCsv } from "@/lib/crm-actions";
+import { saveLead, deleteLeadCrm, convertLead, importLeadsCsv, updateLeadStatus } from "@/lib/crm-actions";
 import { ConfirmButton } from "@/components/confirm-button";
 import { CrmShell, Badge, Field, Options, Table, td, tr, inputCls, smallBtn, waBtn } from "@/components/crm-ui";
 export const dynamic = "force-dynamic";
+const STATUS_LABELS: Record<string, string> = {
+  new: "Notun", contacted: "Message/call korechi", interested: "Interested",
+  meeting: "Meeting hobe", proposal_sent: "Proposal pathiyechi",
+  negotiation: "Dor-dam cholche", won: "Client hoyeche", lost: "Hobe na",
+};
+
 
 type Lead = {
   id: number; name: string; email: string | null; phone: string | null; source: string; interest: string | null;
@@ -90,7 +96,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
         </form>
       </details>
 
-      <Table head={["Lead", "Contact", "Service / budget", "Status", "Follow-up", "Assigned", ""]}>
+      <Table head={["Lead", "Contact", "Service / budget", "Status / ki boleche", "Follow-up", "Assigned", ""]}>
         {leads.map((l) => {
           const wa = waChat(l.phone, `Hello ${l.name}, this is Imdadul Hoque Riju from ImHoq. Thank you for your enquiry${l.interest ? ` about ${l.interest}` : ""}. When is a good time to talk?`);
           return (
@@ -109,7 +115,17 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
                 {wa && <><br /><a href={wa} target="_blank" rel="noreferrer" className={waBtn}>WhatsApp</a></>}
               </td>
               <td className={td}>{l.interest ?? "-"}{l.budget ? <><br />{inr(l.budget)}</> : null}<br /><Badge value={l.score} /></td>
-              <td className={td}><Badge value={l.status} />{l.lost_reason && <><br /><span className="text-xs">{l.lost_reason}</span></>}</td>
+              <td className={td}>
+                <form action={updateLeadStatus} className="grid min-w-44 gap-1.5">
+                  <input type="hidden" name="id" value={l.id} />
+                  <select name="status" defaultValue={l.status} aria-label="Lead status" className="w-full rounded-lg border border-(--crm-border) bg-(--crm-surface) px-2 py-1.5 text-sm font-semibold text-(--crm-ink)">
+                    {LEAD_STATUSES.map((st) => <option key={st} value={st}>{STATUS_LABELS[st] ?? st}</option>)}
+                  </select>
+                  <input name="said" placeholder="Ki boleche likho..." aria-label="Ki boleche" className="w-full rounded-lg border border-(--crm-border) bg-(--crm-surface) px-2 py-1.5 text-sm text-(--crm-ink)" />
+                  <button className="btn btn-primary !px-3 !py-1.5 text-xs">Status save</button>
+                </form>
+                {l.lost_reason && <span className="text-xs">{l.lost_reason}</span>}
+              </td>
               <td className={td}>{dateStr(l.next_followup_on) || "-"}</td>
               <td className={td}>{l.assignee ?? "Owner"}</td>
               <td className={td}>
