@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { query, run } from "./db";
 import { requireAdmin, hashPassword } from "./auth";
-import { requireCrm, ensureTeamSchema, parsePermissions, CRM_PERMISSIONS } from "./crm-access";
+import { requireCrm, ensureTeamSchema, ensureMessageSchema, parsePermissions, CRM_PERMISSIONS } from "./crm-access";
 import { LEAD_STATUSES, QUOTE_STATUSES, PROJECT_STATUSES, PAY_METHODS, FOLLOWUP_TYPES, parseItems, totals, num } from "./crm";
 
 const t = (fd: FormData, k: string, max = 200) => String(fd.get(k) ?? "").replace(/\r/g, "").trim().slice(0, max);
@@ -602,4 +602,56 @@ export async function disableTeamLogin(fd: FormData) {
     if (m?.user_id) await run("DELETE FROM sessions WHERE user_id = ?", [m.user_id]);
   }
   back(mid ? `/admin/crm/team/${mid}` : "/admin/crm/team", "msg=" + encodeURIComponent("Login disabled. Set the member back to Active to allow login again."));
+}
+
+// ---------------- team messages + admin notices ----------------
+// Admin <-> one member thread; notices go to every team member.
+// A member's member_id always comes from the session, never from the form.
+export async function sendCrmMessage(fd: FormData) {
+  const access = await requireCrm();
+  const body = t(fd, "body", 3000);
+  const memberId = access.isAdmin ? id(fd, "member_id") : (access.memberId ?? 0);
+  const thread = access.isAdmin && memberId ? `/admin/crm/messages?member=${memberId}` : "/admin/crm/messages";
+  if (!memberId) err("/admin/crm/messages", "Choose a team member first.");
+  if (!body) err(thread, "Message likho age.");
+  const schema = await ensureMessageSchema();
+  if (!schema.ok) err(thread, `Message system setup failed: ${schema.error ?? "database cannot be updated"}.`);
+  if (access.isAdmin) {
+    const m = (await query<{ id: number }>("SELECT id FROM crm_team_members WHERE id = ?", [memberId]))[0];
+    if (!m) err("/admin/crm/messages", "Team member not found.");
+  }
+  await run(
+    `INSERT INTO crm_messages (member_id, sender, body, read_by_admin_at, read_by_member_at)
+     VALUES (?, ?, ?, ${access.isAdmin ? "NOW(), NULL" : "NULL, NOW()"})`,
+    [memberId, access.isAdmin ? "admin" : "member", body]
+  );
+  revalidatePath("/admin/crm", "layout");
+  redirect(thread);
+}
+export async function sendNotice(fd: FormData) {
+  const access = await requireCrm();
+  if (!access.isAdmin) err("/admin/crm/messages", "Notice sudhu admin dite parbe.");
+  const title = t(fd, "title", 160);
+  const body = t(fd, "body", 5000);
+  if (!title || !body) err("/admin/crm/messages", "Notice er title ar lekha dutoi dao.");
+  const schema = await ensureMessageSchema();
+  if (!schema.ok) err("/admin/crm/messages", `Notice system setup failed: ${schema.error ?? "database cannot be updated"}.`);
+  await run("INSERT INTO crm_notices (title, body, created_by) VALUES (?, ?, ?)", [title, body, access.user.id]);
+  back("/admin/crm/messages", "msg=" + encodeURIComponent("Notice pathano hoyeche — sob team member dekhte parbe."));
+}
+export async function deleteNotice(fd: FormData) {
+  await requireAdmin();
+  const schema = await ensureMessageSchema();
+  if (schema.ok) await run("DELETE FROM crm_notices WHERE id = ?", [id(fd)]);
+  back("/admin/crm/messages", "msg=" + encodeURIComponent("Notice delete hoyeche."));
+}
+export async function markNoticeRead(fd: FormData) {
+  const access = await requireCrm();
+  if (!access.isAdmin && access.memberId) {
+    const schema = await ensureMessageSchema();
+    if (schema.ok)
+      await run("INSERT IGNORE INTO crm_notice_reads (notice_id, member_id) VALUES (?, ?)",
+        [id(fd, "notice_id"), access.memberId]);
+  }
+  back("/admin/crm/messages");
 }

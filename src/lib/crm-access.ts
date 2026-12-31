@@ -91,3 +91,79 @@ export async function requireCrmAdmin(): Promise<CrmAccess> {
   if (!access.isAdmin) redirect("/admin/crm?denied=admin");
   return access;
 }
+
+// --- team messaging + admin notices (self-migrating, failure-tolerant) ---
+let messageSchemaPromise: Promise<{ ok: boolean; error?: string }> | null = null;
+export function ensureMessageSchema() {
+  messageSchemaPromise ??= (async () => {
+    try {
+      const tables = await query<{ TABLE_NAME: string }>(
+        `SELECT TABLE_NAME FROM information_schema.TABLES
+         WHERE TABLE_SCHEMA = DATABASE()
+           AND TABLE_NAME IN ('crm_messages', 'crm_notices', 'crm_notice_reads')`
+      );
+      const have = new Set(tables.map((t) => t.TABLE_NAME));
+      if (!have.has("crm_messages"))
+        await run(`CREATE TABLE crm_messages (
+          id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+          member_id INT UNSIGNED NOT NULL,
+          sender ENUM('admin','member') NOT NULL,
+          body TEXT NOT NULL,
+          created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          read_by_admin_at DATETIME NULL,
+          read_by_member_at DATETIME NULL,
+          INDEX idx_crm_messages_member (member_id, id),
+          CONSTRAINT fk_crm_messages_member FOREIGN KEY (member_id)
+            REFERENCES crm_team_members(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+      if (!have.has("crm_notices"))
+        await run(`CREATE TABLE crm_notices (
+          id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+          title VARCHAR(160) NOT NULL,
+          body TEXT NOT NULL,
+          created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          created_by INT UNSIGNED NULL,
+          INDEX idx_crm_notices_created (id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+      if (!have.has("crm_notice_reads"))
+        await run(`CREATE TABLE crm_notice_reads (
+          notice_id INT UNSIGNED NOT NULL,
+          member_id INT UNSIGNED NOT NULL,
+          read_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          PRIMARY KEY (notice_id, member_id),
+          CONSTRAINT fk_crm_notice_reads_notice FOREIGN KEY (notice_id)
+            REFERENCES crm_notices(id) ON DELETE CASCADE,
+          CONSTRAINT fk_crm_notice_reads_member FOREIGN KEY (member_id)
+            REFERENCES crm_team_members(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+      return { ok: true };
+    } catch (e) {
+      messageSchemaPromise = null; // retry on next visit
+      return { ok: false, error: e instanceof Error ? e.message : "message tables setup failed" };
+    }
+  })();
+  return messageSchemaPromise;
+}
+
+// Unread count for the Messages nav badge. Tables may not exist yet -> 0.
+export async function messagesUnread(access: CrmAccess): Promise<number> {
+  try {
+    if (access.isAdmin) {
+      const r = await query<{ v: number }>(
+        "SELECT COUNT(*) AS v FROM crm_messages WHERE sender = 'member' AND read_by_admin_at IS NULL");
+      return Number(r[0]?.v ?? 0) || 0;
+    }
+    if (!access.memberId) return 0;
+    const r = await query<{ v: number }>(
+      `SELECT
+         (SELECT COUNT(*) FROM crm_messages
+           WHERE member_id = ? AND sender = 'admin' AND read_by_member_at IS NULL)
+         + (SELECT COUNT(*) FROM crm_notices n
+             WHERE NOT EXISTS (SELECT 1 FROM crm_notice_reads r
+                               WHERE r.notice_id = n.id AND r.member_id = ?)) AS v`,
+      [access.memberId, access.memberId]);
+    return Number(r[0]?.v ?? 0) || 0;
+  } catch {
+    return 0;
+  }
+}

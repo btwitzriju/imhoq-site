@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { query } from "@/lib/db";
-import { requireCrm } from "@/lib/crm-access";
+import { requireCrm, messagesUnread } from "@/lib/crm-access";
 import { inr, num, dateStr, label, LEAD_STATUSES, waChat } from "@/lib/crm";
 import { CrmShell, Stat, Badge, Empty, Avatar, waBtn } from "@/components/crm-ui";
 export const metadata = { title: "CRM | ImHoq" };
@@ -65,6 +65,9 @@ export default async function CrmDashboard({ searchParams }: { searchParams: Pro
        FROM crm_renewals r JOIN crm_customers c ON c.id = r.customer_id
        WHERE r.status = 'active' AND r.expiry_on BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 30 DAY)
        ORDER BY r.expiry_on LIMIT 8`);
+    const unreadMsgs = await messagesUnread(access);
+    const latestNotice = (await rows<{ title: string; body: string; created_at: string }>(
+      "SELECT title, body, created_at FROM crm_notices ORDER BY id DESC LIMIT 1"))[0] ?? null;
     const today = new Date().toISOString().slice(0, 10);
     body = (
       <>
@@ -78,6 +81,21 @@ export default async function CrmDashboard({ searchParams }: { searchParams: Pro
             <Link key={href} href={href} className="btn btn-primary justify-center !py-3 text-center">{l}</Link>
           ))}
         </nav>
+        {(!access.isAdmin || unreadMsgs > 0) && (
+          <Link href="/admin/crm/messages" className="crm-card mt-4 block hover:bg-(--crm-surface2)">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-extrabold text-(--crm-ink)">Messages &amp; Notices</h2>
+              {unreadMsgs > 0 && <span className="rounded-full bg-[#e11423] px-2.5 py-0.5 text-xs font-extrabold text-white">{unreadMsgs} new</span>}
+            </div>
+            {access.isAdmin ? (
+              <p className="mt-1 text-sm text-(--crm-dim)">Team member-der {unreadMsgs} ta notun message ache. Tap kore poro ar reply dao.</p>
+            ) : latestNotice ? (
+              <p className="mt-1 text-sm text-(--crm-dim)"><strong className="text-(--crm-ink)">Latest notice:</strong> {latestNotice.title} — {latestNotice.body.slice(0, 120)}{latestNotice.body.length > 120 ? "…" : ""}</p>
+            ) : (
+              <p className="mt-1 text-sm text-(--crm-dim)">Admin-ke message korte ba notice dekhte ekhane tap koro.</p>
+            )}
+          </Link>
+        )}
         {showMoney && (<section className="crm-card mt-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-extrabold text-(--crm-ink)">Total Hisab</h2>

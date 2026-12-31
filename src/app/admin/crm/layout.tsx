@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { requireCrm } from "@/lib/crm-access";
+import { requireCrm, messagesUnread, type CrmAccess } from "@/lib/crm-access";
 import { query } from "@/lib/db";
 import { num } from "@/lib/crm";
 import { CrmNav } from "@/components/crm-nav";
@@ -22,28 +22,22 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#0a1f5c" };
 
-async function badgeCounts() {
-  try {
-    const [f, t] = await Promise.all([
-      query<{ v: number }>(
-        "SELECT (SELECT COUNT(*) FROM crm_followups WHERE status = 'pending' AND due_on <= CURDATE()) + (SELECT COUNT(*) FROM leads WHERE next_followup_on IS NOT NULL AND next_followup_on <= CURDATE() AND status NOT IN ('won','lost')) AS v"
-      ),
-      query<{ v: number }>(
-        "SELECT COUNT(*) AS v FROM crm_team_tasks WHERE status IN ('todo','in_progress','blocked') AND due_on < CURDATE()"
-      ),
-    ]);
-    return { followDue: num(f[0]?.v), teamOverdue: num(t[0]?.v) };
-  } catch {
-    return { followDue: 0, teamOverdue: 0 };
-  }
+async function badgeCounts(access: CrmAccess) {
+  const one = async (sql: string) => { try { return num((await query<{ v: number }>(sql))[0]?.v); } catch { return 0; } };
+  const [followDue, teamOverdue, unread] = await Promise.all([
+    one("SELECT (SELECT COUNT(*) FROM crm_followups WHERE status = 'pending' AND due_on <= CURDATE()) + (SELECT COUNT(*) FROM leads WHERE next_followup_on IS NOT NULL AND next_followup_on <= CURDATE() AND status NOT IN ('won','lost')) AS v"),
+    one("SELECT COUNT(*) AS v FROM crm_team_tasks WHERE status IN ('todo','in_progress','blocked') AND due_on < CURDATE()"),
+    messagesUnread(access), // message tables may not exist yet -> 0
+  ]);
+  return { followDue, teamOverdue, unread };
 }
 
 export default async function CrmLayout({ children }: { children: React.ReactNode }) {
   const access = await requireCrm();
-  const { followDue, teamOverdue } = await badgeCounts();
+  const { followDue, teamOverdue, unread } = await badgeCounts(access);
   return (
     <div className="crm-scope flex">
-      <CrmNav followDue={access.can("followups") || access.can("leads") ? followDue : 0} teamOverdue={access.isAdmin ? teamOverdue : 0} isAdmin={access.isAdmin} permissions={access.permissions} />
+      <CrmNav followDue={access.can("followups") || access.can("leads") ? followDue : 0} teamOverdue={access.isAdmin ? teamOverdue : 0} messagesUnread={unread} isAdmin={access.isAdmin} permissions={access.permissions} />
       <main className="crm-main mx-auto w-full max-w-[1400px] flex-1 px-4 pb-28 pt-6 md:px-8 md:pb-10 md:pt-8">
         {children}
       </main>

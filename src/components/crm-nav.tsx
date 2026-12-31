@@ -22,6 +22,7 @@ const paths: Record<string, string> = {
   more: "M4 6h16M4 12h16M4 18h16",
   plus: "M12 5v14M5 12h14",
   logout: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
+  messages: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
 };
 
 function Icon({ name, size = 20 }: { name: string; size?: number }) {
@@ -45,16 +46,17 @@ export const CRM_TABS: CrmTab[] = [
   { label: "Projects", href: "/admin/crm/projects", icon: "projects", perm: "projects" },
   { label: "Renewals", href: "/admin/crm/renewals", icon: "renewals", perm: "renewals" },
   { label: "Follow-ups", href: "/admin/crm/followups", icon: "followups", perm: "followups" },
+  { label: "Messages", href: "/admin/crm/messages", icon: "messages" },
   { label: "Reports", href: "/admin/crm/reports", icon: "reports", perm: "reports" },
   { label: "Settings", href: "/admin/crm/settings", icon: "settings", adminOnly: true },
 ];
 
-export function CrmNav({ followDue = 0, teamOverdue = 0, isAdmin = true, permissions = [] }: { followDue?: number; teamOverdue?: number; isAdmin?: boolean; permissions?: string[] }) {
+export function CrmNav({ followDue = 0, teamOverdue = 0, messagesUnread = 0, isAdmin = true, permissions = [] }: { followDue?: number; teamOverdue?: number; messagesUnread?: number; isAdmin?: boolean; permissions?: string[] }) {
   const pathname = usePathname() ?? "";
   const [moreOpen, setMoreOpen] = useState(false);
   const tabs = CRM_TABS.filter((t) => isAdmin || (!t.adminOnly && (!t.perm || permissions.includes(t.perm)))).map((t) => ({
     ...t,
-    badge: t.label === "Follow-ups" ? followDue : t.label === "Team" ? teamOverdue : 0,
+    badge: t.label === "Follow-ups" ? followDue : t.label === "Team" ? teamOverdue : t.label === "Messages" ? messagesUnread : 0,
   }));
   const isActive = (href: string) =>
     href === "/admin/crm" ? pathname === href : pathname === href || pathname.startsWith(href + "/");
@@ -135,10 +137,11 @@ export function CrmNav({ followDue = 0, teamOverdue = 0, isAdmin = true, permiss
               href={t.href}
               onClick={() => setMoreOpen(false)}
               aria-current={isActive(t.href) ? "page" : undefined}
-              className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${isActive(t.href) && !moreOpen ? "text-(--crm-accent)" : "text-(--crm-dim)"}`}
+              className={`relative flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${isActive(t.href) && !moreOpen ? "text-(--crm-accent)" : "text-(--crm-dim)"}`}
             >
               <Icon name={t.icon} size={22} />
               {t.label}
+              {t.badge > 0 && <span className="absolute right-2 top-1 rounded-full bg-[#e11423] px-1.5 text-[10px] font-extrabold text-white">{t.badge}</span>}
             </Link>
           ))}
           <button
@@ -149,7 +152,7 @@ export function CrmNav({ followDue = 0, teamOverdue = 0, isAdmin = true, permiss
           >
             <Icon name="more" size={22} />
             More
-            {(followDue > 0 || teamOverdue > 0) && (
+            {(followDue > 0 || teamOverdue > 0 || messagesUnread > 0) && (
               <span className="absolute right-[22%] top-1 h-2 w-2 rounded-full bg-[#e11423]" aria-label="items due" />
             )}
           </button>
