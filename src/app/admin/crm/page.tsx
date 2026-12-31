@@ -6,7 +6,9 @@ import { CrmShell, Stat, Badge, Empty, Avatar, waBtn } from "@/components/crm-ui
 export const metadata = { title: "CRM | ImHoq" };
 export const dynamic = "force-dynamic";
 
-const one = async (sql: string) => num((await query<{ v: number }>(sql))[0]?.v);
+// One missing table/column must never blank the whole dashboard.
+const one = async (sql: string) => { try { return num((await query<{ v: number }>(sql))[0]?.v); } catch { return 0; } };
+const rows = async <T,>(sql: string): Promise<T[]> => { try { return await query<T>(sql); } catch { return []; } };
 
 export default async function CrmDashboard({ searchParams }: { searchParams: Promise<{ saved?: string; err?: string; denied?: string }> }) {
   const sp = await searchParams;
@@ -42,23 +44,23 @@ export default async function CrmDashboard({ searchParams }: { searchParams: Pro
       one("SELECT COUNT(*) AS v FROM crm_projects WHERE status IN ('not_started','in_progress','waiting_client','review')"),
       one("SELECT COALESCE(SUM(total),0) AS v FROM crm_quotations WHERE status = 'sent'"),
     ]);
-    const pipeline = await query<{ status: string; n: number }>("SELECT status, COUNT(*) AS n FROM leads GROUP BY status");
+    const pipeline = await rows<{ status: string; n: number }>("SELECT status, COUNT(*) AS n FROM leads GROUP BY status");
     const pipeMap = new Map(pipeline.map((p) => [p.status, num(p.n)]));
     const pipeMax = Math.max(1, ...LEAD_STATUSES.map((s) => pipeMap.get(s) ?? 0));
-    const todays = await query<{ id: number; title: string; type: string; due_on: string; phone: string | null; who: string | null }>(
+    const todays = await rows<{ id: number; title: string; type: string; due_on: string; phone: string | null; who: string | null }>(
       `SELECT f.id, f.title, f.type, f.due_on, COALESCE(c.phone, l.phone) AS phone, COALESCE(c.name, l.name) AS who
        FROM crm_followups f
        LEFT JOIN crm_customers c ON c.id = f.customer_id
        LEFT JOIN leads l ON l.id = f.lead_id
        WHERE f.status = 'pending' AND f.due_on <= CURDATE()
        ORDER BY f.due_on LIMIT 8`);
-    const overdueInvoices = await query<{ id: number; invoice_no: string; total: number; paid: number; due_date: string; customer: string }>(
+    const overdueInvoices = await rows<{ id: number; invoice_no: string; total: number; paid: number; due_date: string; customer: string }>(
       `SELECT i.id, i.invoice_no, i.total, COALESCE(p.paid,0) AS paid, i.due_date, c.name AS customer
        FROM crm_invoices i JOIN crm_customers c ON c.id = i.customer_id
        LEFT JOIN (SELECT invoice_id, SUM(amount) AS paid FROM crm_payments GROUP BY invoice_id) p ON p.invoice_id = i.id
        WHERE i.status = 'sent' AND i.total > COALESCE(p.paid,0) AND i.due_date IS NOT NULL AND i.due_date < CURDATE()
        ORDER BY i.due_date LIMIT 8`);
-    const renewals = await query<{ id: number; service_name: string; expiry_on: string; amount: number; customer: string }>(
+    const renewals = await rows<{ id: number; service_name: string; expiry_on: string; amount: number; customer: string }>(
       `SELECT r.id, r.service_name, r.expiry_on, r.amount, c.name AS customer
        FROM crm_renewals r JOIN crm_customers c ON c.id = r.customer_id
        WHERE r.status = 'active' AND r.expiry_on BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 30 DAY)
