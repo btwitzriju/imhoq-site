@@ -77,7 +77,7 @@ export async function crmAccess(): Promise<CrmAccess | null> {
 // Guard for CRM pages and actions. No permission = any active team login.
 export async function requireCrm(permission?: CrmPermission): Promise<CrmAccess> {
   const access = await crmAccess();
-  if (!access) redirect("/dreamcatcher/login?next=/admin/crm");
+  if (!access) redirect("/crm/login");
   if (permission && !access.can(permission))
     redirect(`/admin/crm?denied=${encodeURIComponent(permission)}`);
   return access;
@@ -87,7 +87,7 @@ export async function requireCrm(permission?: CrmPermission): Promise<CrmAccess>
 // back to their dashboard with a message instead of the login page.
 export async function requireCrmAdmin(): Promise<CrmAccess> {
   const access = await crmAccess();
-  if (!access) redirect("/dreamcatcher/login?next=/admin/crm");
+  if (!access) redirect("/crm/login");
   if (!access.isAdmin) redirect("/admin/crm?denied=admin");
   return access;
 }

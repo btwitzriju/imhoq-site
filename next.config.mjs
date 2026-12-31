@@ -5,7 +5,7 @@ const nextConfig = {
   async redirects() {
     return [
       { source: "/crm", destination: "/admin/crm", permanent: false },
-      { source: "/crm/:path*", destination: "/admin/crm/:path*", permanent: false },
+      { source: "/crm/:path((?!login$|login/).*)", destination: "/admin/crm/:path", permanent: false },
     ];
   },
   async headers() {

@@ -93,7 +93,7 @@ export async function logout() {
 // CRM log out lands back on the CRM login page, not the website.
 export async function logoutCrm() {
   await destroySession();
-  redirect("/dreamcatcher/login?next=/admin/crm");
+  redirect("/crm/login");
 }
 
 export async function forgotPassword(_p: FormState, fd: FormData): Promise<FormState> {
