@@ -3,6 +3,20 @@ import { PageHead, wrap } from "@/components/ui";
 import { RichText } from "@/components/rich-text";
 import { policies } from "@/lib/policies";
 import { getPageOverride } from "@/lib/pages";
+import { cleanText, pageMetadata } from "@/lib/seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ policy: string }> }) {
+  const { policy } = await params;
+  const doc = policies[policy];
+  if (!doc) return pageMetadata({ title: "Page not found", description: "This imhoq page could not be found.", noIndex: true });
+  const o = await getPageOverride(policy);
+  const firstText = o?.body ? cleanText(o.body.replace(/^##[^\n]*\n?/, "")) : doc.sections[0]?.p[0] ?? "";
+  return pageMetadata({
+    title: o?.title || doc.title,
+    description: firstText || `${doc.title} for imhoq and Dreamcatcher Academy.`,
+    path: `/${policy}`,
+  });
+}
 export const dynamic = "force-dynamic";
 export default async function Policy({ params }: { params: Promise<{ policy: string }> }) {
   const { policy } = await params;

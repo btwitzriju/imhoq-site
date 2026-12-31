@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createHash, randomBytes } from "crypto";
 import { query, run } from "./db";
-import { hashPassword, checkPassword, createSession, destroySession, currentUser, requireAdmin, tooManyAttempts } from "./auth";
+import { hashPassword, checkPassword, createSession, destroySession, currentUser, requireAdmin, tooManyAttempts, panelFor, loginFor, type Role } from "./auth";
 import { sendMail } from "./mail";
 import { sessions, courses as courseData, services, portfolio, site } from "./site";
 import { getSettings } from "./settings";
@@ -60,7 +60,7 @@ export async function register(_p: FormState, fd: FormData): Promise<FormState> 
     console.error(e);
     return fail("Sorry, registration failed. Please try again.");
   }
-  redirect(role === "client" ? "/client" : "/dreamcatcher/account");
+  redirect(panelFor(role));
 }
 
 export async function login(_p: FormState, fd: FormData): Promise<FormState> {
@@ -69,13 +69,15 @@ export async function login(_p: FormState, fd: FormData): Promise<FormState> {
   let ok = false;
   let target = "/dreamcatcher/account";
   try {
-    const u = (await query<{ id: number; password_hash: string; role: string }>("SELECT id, password_hash, role FROM users WHERE email = ?", [email]))[0];
+    const u = (await query<{ id: number; password_hash: string; role: Role }>("SELECT id, password_hash, role FROM users WHERE email = ?", [email]))[0];
     if (u && (await checkPassword(password, u.password_hash))) {
       await createSession(u.id, u.role === "admin" || u.role === "team" ? 1 : 30); // CRM login: 1 day; students/clients: 30 days
       ok = true;
-      target = u.role === "admin" ? "/admin/crm" : u.role === "team" ? "/admin/crm" : u.role === "client" ? "/client" : "/dreamcatcher/account";
+      target = panelFor(u.role);
+      // Honour a return-to page only inside the area this role may enter.
       const next = text(fd, "next", 200);
-      if ((u.role === "admin" || u.role === "team") && next.startsWith("/admin/crm") && !next.startsWith("//")) target = next;
+      const area = u.role === "admin" || u.role === "team" ? "/admin/crm" : u.role === "client" ? "/client" : "/dreamcatcher";
+      if (next === area || next.startsWith(area + "/") || next.startsWith(area + "?")) target = next;
     }
   } catch (e) {
     console.error(e);
@@ -85,9 +87,12 @@ export async function login(_p: FormState, fd: FormData): Promise<FormState> {
   redirect(target);
 }
 
+// Log out lands on the login page for that person's area (student, client
+// or CRM), so they can sign straight back in. Guests go home.
 export async function logout() {
+  const u = await currentUser();
   await destroySession();
-  redirect("/");
+  redirect(u ? loginFor(u.role) : "/");
 }
 
 // CRM log out lands back on the CRM login page, not the website.
@@ -107,7 +112,7 @@ export async function forgotPassword(_p: FormState, fd: FormData): Promise<FormS
       await run("DELETE FROM password_resets WHERE user_id = ?", [u.id]);
       await run("INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 1 HOUR))", [u.id, sha(token)]);
       const base = process.env.SITE_URL ?? "https://imhoq.com";
-      await sendMail(email, "Reset your Dreamcatcher password", `Hello,\n\nUse this link to set a new password (valid for 1 hour):\n${base}/dreamcatcher/reset?token=${token}\n\nIf you did not ask for this, you can ignore this email.\n\nDreamcatcher Academy`);
+      await sendMail(email, "Reset your imhoq password", `Hello,\n\nYou asked to reset the password for your imhoq account (student, client or team). Use this link to set a new password (valid for 1 hour):\n${base}/dreamcatcher/reset?token=${token}\n\nIf you did not ask for this, you can ignore this email. Your password will not change.\n\nimhoq`);
     }
   } catch (e) {
     console.error(e);
@@ -119,12 +124,14 @@ export async function resetPassword(_p: FormState, fd: FormData): Promise<FormSt
   const token = text(fd, "token", 100), password = String(fd.get("password") ?? "");
   if (password.length < 8) return fail("Password must be at least 8 characters.");
   let done = false;
+  let role: Role = "student";
   try {
-    const r = (await query<{ id: number; user_id: number }>("SELECT id, user_id FROM password_resets WHERE token_hash = ? AND used_at IS NULL AND expires_at > UTC_TIMESTAMP()", [sha(token)]))[0];
+    const r = (await query<{ id: number; user_id: number; role: Role }>("SELECT pr.id, pr.user_id, u.role FROM password_resets pr JOIN users u ON u.id = pr.user_id WHERE pr.token_hash = ? AND pr.used_at IS NULL AND pr.expires_at > UTC_TIMESTAMP()", [sha(token)]))[0];
     if (r) {
       await run("UPDATE users SET password_hash = ? WHERE id = ?", [await hashPassword(password), r.user_id]);
       await run("UPDATE password_resets SET used_at = UTC_TIMESTAMP() WHERE id = ?", [r.id]);
       await run("DELETE FROM sessions WHERE user_id = ?", [r.user_id]);
+      role = r.role;
       done = true;
     }
   } catch (e) {
@@ -132,7 +139,8 @@ export async function resetPassword(_p: FormState, fd: FormData): Promise<FormSt
     return fail("Something went wrong. Please try again.");
   }
   if (!done) return fail("This link is invalid or has expired. Please ask for a new one.");
-  redirect("/dreamcatcher/login?reset=1");
+  // Land on the login page for their area: CRM for admin/team, client or student.
+  redirect(`${loginFor(role)}?reset=1`);
 }
 
 // ---------- UPI payments ----------
@@ -190,18 +198,6 @@ export async function reviewPayment(fd: FormData) {
   revalidatePath("/admin");
 }
 
-export async function setLeadStatus(fd: FormData) {
-  await requireAdmin();
-  const status = String(fd.get("status"));
-  if (!["new", "contacted", "interested", "meeting", "proposal_sent", "negotiation", "won", "lost"].includes(status)) return;
-  await run("UPDATE leads SET status = ?, notes = ? WHERE id = ?", [status, text(fd, "notes", 1000) || null, Number(fd.get("id"))]);
-  revalidatePath("/admin");
-}
-export async function deleteLead(fd: FormData) {
-  await requireAdmin();
-  await run("DELETE FROM leads WHERE id = ?", [Number(fd.get("id"))]);
-  revalidatePath("/admin");
-}
 
 // Copies the starter courses, services, session tiers and projects into the database (only into empty tables).
 export async function seedStarter() {
@@ -236,4 +232,5 @@ export async function seedStarter() {
   ];
   for (const [k, v, l, s] of settings) await run("INSERT IGNORE INTO site_settings (setting_key, setting_value, label, section) VALUES (?, ?, ?, ?)", [k, v, l, s]);
   revalidatePath("/admin");
+  redirect("/admin?saved=1");
 }

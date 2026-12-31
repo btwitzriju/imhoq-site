@@ -6,6 +6,10 @@ import { ENTITIES, publishedCol } from "@/lib/entities";
 import { deleteEntity } from "@/lib/admin-crud";
 import { ConfirmButton } from "@/components/confirm-button";
 export const dynamic = "force-dynamic";
+export async function generateMetadata({ params }: { params: Promise<{ entity: string }> }) {
+  const { entity } = await params;
+  return { title: `${ENTITIES[entity]?.title ?? "Admin"} | Admin | imhoq` };
+}
 
 export default async function EntityList({ params, searchParams }: { params: Promise<{ entity: string }>; searchParams: Promise<{ saved?: string; deleted?: string }> }) {
   await requireAdmin();
@@ -40,7 +44,7 @@ export default async function EntityList({ params, searchParams }: { params: Pro
             </tr>))}
           </tbody>
         </table>
-        {!rows.length && <p className="mt-4">Nothing here yet. {ent.key !== "testimonials" && "If you want the starter text, open the Dashboard and press Load starter content."}</p>}
+        {!rows.length && <p className="mt-4">Nothing here yet. <Link href={`/admin/${ent.key}/new`} className="underline">Add the first {ent.singular}</Link>.{ent.key !== "testimonials" && " If you want the starter text, open the Dashboard and press Load starter content."}</p>}
       </div>
     </div>
   );

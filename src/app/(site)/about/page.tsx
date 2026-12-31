@@ -5,8 +5,13 @@ import { getSettings } from "@/lib/settings";
 import { BrandImage } from "@/components/brand-image";
 import { RichText } from "@/components/rich-text";
 import { ABOUT_DEFAULT, getPageOverride } from "@/lib/pages";
+import { pageMetadata } from "@/lib/seo";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "About Imdadul Hoque Riju | ImHoq" };
+export const metadata = pageMetadata({
+  title: "About Imdadul Hoque Riju",
+  description: "About Imdadul Hoque Riju, founder of imhoq and Dreamcatcher Academy: digital marketer, website developer, software developer and AI educator based in Jibantala, Canning, West Bengal.",
+  path: "/about",
+});
 const h2 = "mt-8 border-b border-line pb-1 font-display text-2xl font-bold text-ink";
 export default async function About() {
   const s = await getSettings();

@@ -8,7 +8,15 @@ const COOKIE = "imhoq_session";
 const DAYS = 30;
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
-export type User = { id: number; email: string; full_name: string; phone: string | null; role: "student" | "client" | "admin" | "team"; student_no: string | null; avatar_path: string | null };
+export type Role = "student" | "client" | "admin" | "team";
+export type User = { id: number; email: string; full_name: string; phone: string | null; role: Role; student_no: string | null; avatar_path: string | null };
+
+// One place for "where does this role belong", so headers, guards, login,
+// logout and password reset all send people to the same panel.
+export const panelFor = (role: Role) =>
+  role === "admin" || role === "team" ? "/admin/crm" : role === "client" ? "/client" : "/dreamcatcher/account";
+export const loginFor = (role: Role) =>
+  role === "admin" || role === "team" ? "/crm/login" : role === "client" ? "/client/login" : "/dreamcatcher/login";
 
 export const hashPassword = (p: string) => bcrypt.hash(p, 10);
 export const checkPassword = (p: string, h: string) => bcrypt.compare(p, h);
@@ -50,8 +58,26 @@ export async function currentUser(): Promise<User | null> {
   }
 }
 
+// Website-admin guard. Staff who are not logged in belong on the CRM login
+// page (never the student login); someone logged in with another role is
+// sent to their own panel instead of a login form they cannot use.
 export async function requireAdmin() {
   const u = await currentUser();
-  if (!u || u.role !== "admin") redirect("/dreamcatcher/login");
+  if (!u) redirect("/crm/login");
+  if (u.role !== "admin") redirect(panelFor(u.role));
+  return u;
+}
+
+export async function requireStudent() {
+  const u = await currentUser();
+  if (!u) redirect("/dreamcatcher/login");
+  if (u.role !== "student") redirect(panelFor(u.role));
+  return u;
+}
+
+export async function requireClient() {
+  const u = await currentUser();
+  if (!u) redirect("/client/login");
+  if (u.role !== "client") redirect(panelFor(u.role));
   return u;
 }

@@ -1,16 +1,14 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { currentUser } from "@/lib/auth";
+import { requireStudent } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { courseEnd, fmtDate } from "@/lib/learn";
 import { PrintButton } from "@/components/print-button";
-export const metadata = { title: "Student ID card | Dreamcatcher Academy" };
+export const metadata = { title: "Student ID card | Dreamcatcher Academy", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function IdCard() {
-  const user = await currentUser();
-  if (!user) redirect("/dreamcatcher/login");
+  const user = await requireStudent();
   const s = await getSettings();
   const list = await query<{ title: string; duration_days: number | null; starts_on: Date | null; enrolled_at: Date }>("SELECT c.title, c.duration_days, c.starts_on, e.enrolled_at FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? AND e.status = 'active' ORDER BY e.enrolled_at DESC", [user.id]).catch(() => []);
   return (

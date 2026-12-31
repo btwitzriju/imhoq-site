@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
+import { requireCrm } from "@/lib/crm-access";
 import { query } from "@/lib/db";
 import { inr, dateStr, waChat } from "@/lib/crm";
 import { saveRenewal, deleteRenewal } from "@/lib/crm-actions";
@@ -50,7 +50,7 @@ export default async function Renewals({ searchParams }: { searchParams: Promise
       <Table head={["Service", "Customer", "Expiry", "Days left", "Amount", "Status", ""]}>
         {rows.map((r) => {
           const soon = r.status === "active" && r.days_left <= 30;
-          const wa = soon ? waChat(r.phone, `Hello ${r.customer ?? ""}, your ${r.service_name} expires on ${dateStr(r.expiry_on)}. Shall I renew it for ${inr(r.amount)}? - Imdadul Hoque Riju, ImHoq`) : null;
+          const wa = soon ? waChat(r.phone, `Hello ${r.customer ?? ""}, your ${r.service_name} expires on ${dateStr(r.expiry_on)}. Shall I renew it for ${inr(r.amount)}? - Imdadul Hoque Riju, imhoq`) : null;
           return (
             <tr key={r.id} className={tr}>
               <td className={td}><strong className="text-(--crm-ink)">{r.service_name}</strong>{r.notes && <><br /><span className="text-xs">{r.notes}</span></>}</td>

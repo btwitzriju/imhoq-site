@@ -10,7 +10,7 @@ const checks: Partial<Record<Field["type"], [RegExp, string]>> = {
   phone: [/^[+]?[0-9 ()-]{7,18}$/, "enter a valid phone number"],
   email: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "enter a valid email"],
   url: [/^https?:\/\/\S+$/i, "link must start with http:// or https://"],
-  digits: [/^[0-9]{10,15}$/, "use digits only, with country code (for example 919883681819)"],
+  digits: [/^[0-9]{10,15}$/, "use digits only, with country code (for example 917872592625)"],
   upi: [/^[A-Za-z0-9._-]{2,}@[A-Za-z]{2,}$/, "enter a valid UPI ID like name@bank"],
 };
 

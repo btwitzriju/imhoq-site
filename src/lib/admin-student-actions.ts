@@ -60,5 +60,5 @@ export async function decideCertificate(fd: FormData) {
     if (r?.certificate_no) await notifyUser(r.email, `Your certificate is ready: ${r.course_title}`, `Hello ${r.full_name},\n\nYour certificate for ${r.course_title} is approved. Number: ${r.certificate_no}.\nOpen it, print it or save it as PDF from your student account.`);
   }
   revalidatePath("/", "layout");
-  redirect("/admin/certificates");
+  redirect("/admin/certificates?saved=1");
 }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
+import { requireCrm } from "@/lib/crm-access";
 import { notFound } from "next/navigation";
 import { query } from "@/lib/db";
 import { inr, num, dateStr, invoiceState, waChat } from "@/lib/crm";
@@ -8,7 +8,7 @@ import { CrmShell, Badge, Field, Table, td, tr, inputCls, smallBtn, Stat, waBtn 
 export const dynamic = "force-dynamic";
 
 export default async function CustomerDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; err?: string }> }) {
-  await requireCrm('customers');
+  const access = await requireCrm('customers');
   const { id } = await params;
   const sp = await searchParams;
   const cid = Number(id);
@@ -31,7 +31,7 @@ export default async function CustomerDetail({ params, searchParams }: { params:
   ]);
   const billed = invoices.filter((i) => i.status === "sent").reduce((s, i) => s + num(i.total), 0);
   const paid = invoices.reduce((s, i) => s + num(i.paid), 0);
-  const wa = waChat(c.phone as string, `Hello ${c.name}, this is Imdadul Hoque Riju from ImHoq.`);
+  const wa = waChat(c.phone as string, `Hello ${c.name}, this is Imdadul Hoque Riju from imhoq.`);
   const s = (k: string) => (c[k] == null ? "" : String(c[k]));
 
   return (
@@ -39,17 +39,19 @@ export default async function CustomerDetail({ params, searchParams }: { params:
       <p className="mt-2">
         {s("business_name")}{s("city") ? ` · ${s("city")}` : ""}{s("phone") ? ` · ${s("phone")}` : ""}{s("email") ? ` · ${s("email")}` : ""}
         {wa && <> · <a href={wa} target="_blank" rel="noreferrer" className={waBtn}>WhatsApp</a></>}
-        {c.user_id ? <> · <Link href={`/admin/clients/${c.user_id}`} className="underline">Client area files</Link></> : null}
+        {access.isAdmin && c.user_id ? <> · <Link href={`/admin/clients/${c.user_id}`} className="underline">Client area files</Link></> : null}
       </p>
-      <div className="mt-5 grid grid-cols-3 gap-3">
-        <Stat label="Billed" value={inr(billed)} />
-        <Stat label="Paid" value={inr(paid)} />
-        <Stat label="Due" value={inr(billed - paid)} />
-      </div>
+      {(access.isAdmin || access.can('reports')) && (
+        <div className="mt-5 grid grid-cols-3 gap-3">
+          <Stat label="Billed" value={inr(billed)} />
+          <Stat label="Paid" value={inr(paid)} />
+          <Stat label="Due" value={inr(billed - paid)} />
+        </div>
+      )}
       <div className="mt-5 flex flex-wrap gap-2">
-        <Link href={`/admin/crm/quotations?customer=${cid}`} className="btn">New quotation</Link>
-        <Link href={`/admin/crm/invoices?customer=${cid}`} className="btn btn-primary">New invoice</Link>
-        <Link href="/admin/crm/projects" className="btn">New project</Link>
+        {access.can('quotations') && <Link href={`/admin/crm/quotations?customer=${cid}`} className="btn">New quotation</Link>}
+        {access.can('invoices') && <Link href={`/admin/crm/invoices?customer=${cid}`} className="btn btn-primary">New invoice</Link>}
+        {access.can('projects') && <Link href="/admin/crm/projects" className="btn">New project</Link>}
       </div>
 
       <h2 className="mt-10 text-xl font-extrabold text-(--crm-ink)">Invoices</h2>
@@ -64,7 +66,7 @@ export default async function CustomerDetail({ params, searchParams }: { params:
             </tr>
           ))}
         </Table>
-      ) : <p className="mt-3">No invoices yet.</p>}
+      ) : <p className="mt-3 text-(--crm-dim)">No invoices yet.{access.can('invoices') && <> Press “New invoice” above to bill this customer.</>}</p>}
 
       <h2 className="mt-10 text-xl font-extrabold text-(--crm-ink)">Quotations</h2>
       {quotes.length ? (
@@ -77,7 +79,7 @@ export default async function CustomerDetail({ params, searchParams }: { params:
             </tr>
           ))}
         </Table>
-      ) : <p className="mt-3">No quotations yet.</p>}
+      ) : <p className="mt-3 text-(--crm-dim)">No quotations yet.{access.can('quotations') && <> Press “New quotation” above to send a price quote.</>}</p>}
 
       <h2 className="mt-10 text-xl font-extrabold text-(--crm-ink)">Projects</h2>
       {projects.length ? (
@@ -90,7 +92,7 @@ export default async function CustomerDetail({ params, searchParams }: { params:
             </tr>
           ))}
         </Table>
-      ) : <p className="mt-3">No projects yet.</p>}
+      ) : <p className="mt-3 text-(--crm-dim)">No projects yet.{access.can('projects') && <> Press “New project” above to track work for this customer.</>}</p>}
 
       {renewals.length > 0 && (
         <>

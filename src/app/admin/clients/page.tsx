@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
+export const metadata = { title: "Clients | Admin | imhoq" };
 export const dynamic = "force-dynamic";
 
 export default async function Clients() {
@@ -16,7 +17,7 @@ export default async function Clients() {
         <tbody>{rows.map((c) => (
           <tr key={c.id} className="border-b border-line"><td className="py-2 font-semibold text-ink">{c.full_name}</td><td>{c.email}</td><td>{c.phone}</td><td>{c.projects}</td><td>{c.files}</td>
             <td><Link href={`/admin/clients/${c.id}`} className="btn !px-3 !py-1 text-xs">Open</Link></td></tr>))}
-        </tbody></table>{!rows.length && <p className="mt-3">No clients yet.</p>}</div>
+        </tbody></table>{!rows.length && <p className="mt-3">No clients yet. Open a person in <Link href="/admin/students" className="underline">Students</Link> and set the account type to client, or ask them to register at /client/register.</p>}</div>
     </div>
   );
 }

@@ -5,13 +5,75 @@ import { courseCategories } from "@/lib/site";
 import { getServices, getCourses, getSessions, getProjects, getTestimonials, inr } from "@/lib/data";
 import { getSettings, wa, pairs } from "@/lib/settings";
 import { BrandImage } from "@/components/brand-image";
+import { AUTHOR, DEFAULT_DESCRIPTION, FACEBOOK_URL, INSTAGRAM_URL, LOGO_PATH, SITE_URL, jsonLd, pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "imhoq",
+  absoluteTitle: "imhoq | Digital Marketer, Website & Software Developer and AI Educator",
+  description: DEFAULT_DESCRIPTION,
+  path: "/",
+});
 
 export default async function Home() {
   const s = await getSettings();
   const steps = pairs(s.how_steps), faqs = pairs(s.faq);
   const [services, courses, sessions, portfolio, testimonials] = await Promise.all([getServices(), getCourses(), getSessions(), getProjects(), getTestimonials()]);
+  const phoneDigits = s.phone.replace(/\D/g, "");
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": ["LocalBusiness", "ProfessionalService"],
+        "@id": `${SITE_URL}/#business`,
+        name: "imhoq",
+        url: `${SITE_URL}/`,
+        logo: `${SITE_URL}${LOGO_PATH}`,
+        image: `${SITE_URL}${LOGO_PATH}`,
+        description: DEFAULT_DESCRIPTION,
+        telephone: phoneDigits.length === 10 ? `+91${phoneDigits}` : s.phone,
+        email: s.email,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "Jibantala",
+          addressLocality: "Canning",
+          addressRegion: "West Bengal",
+          addressCountry: "IN",
+        },
+        founder: { "@type": "Person", name: AUTHOR },
+        sameAs: [s.facebook_url || FACEBOOK_URL, s.instagram_url || INSTAGRAM_URL],
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: "imhoq services",
+          itemListElement: services.map((service) => ({
+            "@type": "Offer",
+            itemOffered: { "@type": "Service", name: service.title, url: `${SITE_URL}/services/${service.slug}` },
+          })),
+        },
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        name: "imhoq",
+        url: `${SITE_URL}/`,
+        inLanguage: "en-IN",
+        publisher: { "@id": `${SITE_URL}/#business` },
+      },
+      // FAQ content below is rendered on this page from the faq setting.
+      ...(faqs.some(([q, a]) => q && a)
+        ? [{
+            "@type": "FAQPage",
+            mainEntity: faqs.filter(([q, a]) => q && a).map(([q, a]) => ({
+              "@type": "Question",
+              name: q,
+              acceptedAnswer: { "@type": "Answer", text: a },
+            })),
+          }]
+        : []),
+    ],
+  };
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
       <section className="bg-mist">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 md:grid-cols-[1.15fr_.85fr] md:py-24">
           <div>
@@ -48,7 +110,8 @@ export default async function Home() {
       <section className="bg-mist">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-20 md:grid-cols-2">
           <div>
-            <BrandImage src={s.academy_logo_url} fallback={dcLogo} alt="Dreamcatcher" className="w-full max-w-md" />
+            <h2 className="sr-only">Dreamcatcher Academy courses</h2>
+            <BrandImage src={s.academy_logo_url} fallback={dcLogo} alt="Dreamcatcher Academy logo" className="w-full max-w-md" />
             <p className="mt-5 font-display text-2xl text-ink">{s.academy_tagline}</p>
             <ul className="mt-6 flex flex-wrap gap-2">
               {courseCategories.map((c) => <li key={c} className="rounded-full border border-line bg-white px-4 py-1.5 text-sm text-ink">{c}</li>)}
@@ -58,7 +121,7 @@ export default async function Home() {
           <div className="grid gap-3">
             {courses.slice(0, 3).map((c) => (
               <Link key={c.slug} href={`/dreamcatcher/courses/${c.slug}`} className="rounded-2xl border border-line bg-white p-5 hover:border-ember">
-                <p className="font-display text-xl font-semibold text-ink">{c.title}</p>
+                <h3 className="font-display text-xl font-semibold text-ink">{c.title}</h3>
                 <p className="mt-1 text-sm">{c.duration} · {c.mode}</p>
                 <p className="mt-2 font-semibold text-ink">{inr(c.priceInr)}</p>
               </Link>))}

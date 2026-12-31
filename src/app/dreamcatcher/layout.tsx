@@ -4,7 +4,7 @@ import { WhatsAppFloat } from "@/components/chrome";
 import { MobileNav } from "@/components/mobile-nav";
 import { ChatWidget } from "@/components/chat-widget";
 import { LeadPopup } from "@/components/lead-popup";
-import { currentUser } from "@/lib/auth";
+import { currentUser, panelFor } from "@/lib/auth";
 import { aiReady, dbReady } from "@/lib/flags";
 import { getSettings } from "@/lib/settings";
 import { BrandImage } from "@/components/brand-image";
@@ -12,7 +12,9 @@ import { BrandImage } from "@/components/brand-image";
 export default async function AcademyLayout({ children }: { children: React.ReactNode }) {
   const [user, s] = await Promise.all([currentUser(), getSettings()]);
   const items: [string, string][] = [["Courses", "/dreamcatcher/courses"], ...(user ? [] : [["Student Login", "/dreamcatcher/login"] as [string, string]]), ["← imhoq.com", "/"]];
-  const [ctaLabel, ctaHref] = user ? ["My account", "/dreamcatcher/account"] : ["Register", "/dreamcatcher/register"];
+  // Route by role: student account, client area, or CRM for admin/team.
+  const ctaLabel = !user ? "Register" : user.role === "admin" || user.role === "team" ? "CRM" : user.role === "client" ? "My area" : "My account";
+  const ctaHref = !user ? "/dreamcatcher/register" : panelFor(user.role);
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-line bg-white">
@@ -27,7 +29,7 @@ export default async function AcademyLayout({ children }: { children: React.Reac
       </header>
       <main>{children}</main>
       <footer className="bg-ink py-8 text-center text-sm text-[#d3d6e6]">
-        <p>Dreamcatcher Academy, by ImHoq. {s.academy_tagline}</p>
+        <p>Dreamcatcher Academy, by imhoq. {s.academy_tagline}</p>
         <p className="mt-2"><Link href="/refund-policy" className="hover:text-white">Refund Policy</Link> · <Link href="/course-access" className="hover:text-white">Course Access</Link> · <Link href="/terms" className="hover:text-white">Terms</Link> · <Link href="/dreamcatcher/certificate-sample" className="hover:text-white">Sample certificate</Link></p>
       </footer>
       <WhatsAppFloat />

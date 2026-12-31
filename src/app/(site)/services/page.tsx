@@ -2,7 +2,12 @@ import Link from "next/link";
 import { wrap } from "@/components/ui";
 import { PageHero } from "@/components/page-hero";
 import { getServices } from "@/lib/data";
-export const metadata = { title: "Services | ImHoq" };
+import { pageMetadata } from "@/lib/seo";
+export const metadata = pageMetadata({
+  title: "Services",
+  description: "imhoq services: website design and development, custom software, digital marketing, business digitalization, AI automation and AI video production for businesses in West Bengal and online.",
+  path: "/services",
+});
 export const dynamic = "force-dynamic";
 export default async function Services() {
   const services = await getServices();

@@ -5,6 +5,10 @@ import { query } from "@/lib/db";
 import { ENTITIES } from "@/lib/entities";
 import { EntityForm } from "@/components/entity-form";
 export const dynamic = "force-dynamic";
+export async function generateMetadata({ params }: { params: Promise<{ entity: string }> }) {
+  const { entity } = await params;
+  return { title: `${ENTITIES[entity]?.title ?? "Admin"} | Admin | imhoq` };
+}
 
 export default async function EntityEdit({ params, searchParams }: { params: Promise<{ entity: string; id: string }>; searchParams: Promise<{ err?: string }> }) {
   await requireAdmin();

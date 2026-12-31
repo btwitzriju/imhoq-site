@@ -1,16 +1,23 @@
 import { wrap } from "@/components/ui";
 import { PageHero } from "@/components/page-hero";
 import { getProjects, getServices } from "@/lib/data";
-export const metadata = { title: "Portfolio | ImHoq" };
+import { pageMetadata } from "@/lib/seo";
+export const metadata = pageMetadata({
+  title: "Portfolio",
+  description: "Selected imhoq work: business websites, custom software, digital marketing campaigns, business digitalization, AI automation and AI-assisted video projects.",
+  path: "/portfolio",
+});
 export const dynamic = "force-dynamic";
 export default async function Portfolio() {
   const [portfolio, services] = await Promise.all([getProjects(), getServices()]);
   return (
     <>
       <PageHero title="Portfolio" caption="Work that speaks louder than words." links={[
-        { label: "Website", href: "/services/website-development", icon: "website" },
-        { label: "Software", href: "/services/software-development", icon: "software" },
-        { label: "Marketing", href: "/services/digital-marketing", icon: "marketing" },
+        ...services.slice(0, 3).map((s) => ({
+          label: ({ "website-development": "Website", "software-development": "Software", "digital-marketing": "Marketing" } as Record<string, string>)[s.slug] ?? s.title,
+          href: `/services/${s.slug}`,
+          icon: ({ "website-development": "website", "software-development": "software", "digital-marketing": "marketing" } as Record<string, string>)[s.slug] ?? "services",
+        })),
         { label: "Contact", href: "/contact", icon: "contact" },
       ]} />
       <div className={wrap}>
@@ -18,7 +25,7 @@ export default async function Portfolio() {
         <div className="grid gap-6 md:grid-cols-3">
           {portfolio.map((p) => (
             <article key={p.slug} className="overflow-hidden rounded-2xl border border-line bg-white">
-              {p.image /* eslint-disable-next-line @next/next/no-img-element */ && <img src={p.image} alt="" className="aspect-video w-full object-cover" />}
+              {p.image /* eslint-disable-next-line @next/next/no-img-element */ && <img src={p.image} alt={`${p.title} project`} loading="lazy" decoding="async" className="aspect-video w-full object-cover" />}
               <div className="p-6">
                 <p className="text-sm font-semibold text-ember">{p.category}{p.kind === "live" ? " · Live project" : p.kind === "in_progress" ? " · In progress" : ""}</p>
                 <h2 className="mt-2 font-display text-xl font-semibold text-ink">{p.title}</h2>

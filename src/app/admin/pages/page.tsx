@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { PAGE_SLUGS } from "@/lib/pages";
+export const metadata = { title: "Page text | Admin | imhoq" };
 export const dynamic = "force-dynamic";
 
 export default async function Pages() {

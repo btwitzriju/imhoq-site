@@ -1,7 +1,17 @@
 import Link from "next/link";
 import { getCourses, inr } from "@/lib/data";
 import { getSettings } from "@/lib/settings";
+import { ACADEMY_LOGO_PATH, pageMetadata } from "@/lib/seo";
 export const dynamic = "force-dynamic";
+export const metadata = pageMetadata({
+  title: "Dreamcatcher Academy",
+  absoluteTitle: "Dreamcatcher Academy | Online Courses by imhoq",
+  description: "Dreamcatcher Academy by imhoq: practical live online courses in website development, software development, AI video making, digital marketing and AI tools, taught by Imdadul Hoque Riju.",
+  path: "/dreamcatcher",
+  image: ACADEMY_LOGO_PATH,
+  imageAlt: "Dreamcatcher Academy logo",
+  siteName: "Dreamcatcher Academy",
+});
 export default async function Academy() {
   const [courses, s] = await Promise.all([getCourses(), getSettings()]);
   return (
@@ -18,7 +28,7 @@ export default async function Academy() {
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {courses.map((c) => (
             <Link key={c.slug} href={`/dreamcatcher/courses/${c.slug}`} className="rounded-2xl border border-line bg-white p-6 hover:border-ember">
-              <p className="font-display text-xl text-ink">{c.title}</p>
+              <h3 className="font-display text-xl text-ink">{c.title}</h3>
               <p className="mt-1 text-sm">{c.duration} · {inr(c.priceInr)}</p>
             </Link>))}
         </div>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
+import { requireCrm } from "@/lib/crm-access";
 import { query } from "@/lib/db";
 import { QUOTE_STATUSES, inr, dateStr } from "@/lib/crm";
 import { saveQuotation, deleteQuotation } from "@/lib/crm-actions";

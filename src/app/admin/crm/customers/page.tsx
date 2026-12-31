@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
+import { requireCrm } from "@/lib/crm-access";
 import { query } from "@/lib/db";
 import { inr, num, waChat } from "@/lib/crm";
 import { saveCustomer, deleteCustomer } from "@/lib/crm-actions";
@@ -28,7 +28,7 @@ export default async function Customers({ searchParams }: { searchParams: Promis
   );
   return (
     <CrmShell title="Customers" subtitle="Business clients only — students are separate" saved={sp.saved} err={sp.err}>
-      <p className="mt-2">Business clients only. Course students are separate, in <Link href="/admin/students" className="underline">Students</Link>.</p>
+      <p className="mt-2">Business clients only.{access.isAdmin && <> Course students are separate, in <Link href="/admin/students" className="underline">Students</Link>.</>}</p>
       <form className="mt-4 flex gap-2">
         <input name="q" defaultValue={q} placeholder="Search name, business, phone, email" className="w-full max-w-md rounded-xl border border-(--crm-border) bg-(--crm-surface) px-4 py-2.5 text-(--crm-ink)" />
         <button className="btn">Search</button>
@@ -58,7 +58,7 @@ export default async function Customers({ searchParams }: { searchParams: Promis
       </details>
       <Table head={["Customer", "Contact", "Billed", "Paid", "Due", ""]}>
         {rows.map((c) => {
-          const wa = waChat(c.phone, `Hello ${c.name}, this is Imdadul Hoque Riju from ImHoq.`);
+          const wa = waChat(c.phone, `Hello ${c.name}, this is Imdadul Hoque Riju from imhoq.`);
           return (
             <tr key={c.id} className={tr}>
               <td className={td}><strong className="text-(--crm-ink)">{c.name}</strong>{c.business_name && <><br />{c.business_name}</>}{c.city && <><br /><span className="text-xs">{c.city}</span></>}</td>

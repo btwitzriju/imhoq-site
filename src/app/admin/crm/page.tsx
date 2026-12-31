@@ -3,7 +3,7 @@ import { query } from "@/lib/db";
 import { requireCrm, messagesUnread } from "@/lib/crm-access";
 import { inr, num, dateStr, label, LEAD_STATUSES, waChat } from "@/lib/crm";
 import { CrmShell, Stat, Badge, Empty, Avatar, waBtn } from "@/components/crm-ui";
-export const metadata = { title: "CRM | ImHoq" };
+export const metadata = { title: "CRM | imhoq" };
 export const dynamic = "force-dynamic";
 
 // One missing table/column must never blank the whole dashboard.
@@ -148,7 +148,7 @@ export default async function CrmDashboard({ searchParams }: { searchParams: Pro
             {todays.length ? (
               <ul className="mt-3 space-y-2">
                 {todays.map((f) => {
-                  const wa = waChat(f.phone, `Hi ${f.who ?? ""}, following up from ImHoq.`);
+                  const wa = waChat(f.phone, `Hi ${f.who ?? ""}, following up from imhoq.`);
                   return (
                     <li key={f.id} className="flex items-center gap-3 rounded-2xl bg-(--crm-surface2) p-3.5">
                       <Avatar name={f.who ?? f.title} />
@@ -208,7 +208,7 @@ export default async function CrmDashboard({ searchParams }: { searchParams: Pro
                   </li>
                 ))}
               </ul>
-            ) : <Empty>Nothing overdue. </Empty>}
+            ) : <Empty>Nothing overdue. Team tasks due today will show here.</Empty>}
           </section>)}
 
           {can("renewals") && (<section className="crm-card">

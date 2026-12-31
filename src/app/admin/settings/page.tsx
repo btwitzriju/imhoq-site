@@ -3,7 +3,7 @@ import { requireAdmin } from "@/lib/auth";
 import { FIELDS, getSettings } from "@/lib/settings";
 import { saveSettings } from "@/lib/admin-actions";
 import { FileField } from "@/components/file-field";
-export const metadata = { title: "Site settings | Admin" };
+export const metadata = { title: "Site settings | Admin | imhoq" };
 export const dynamic = "force-dynamic";
 
 const input = "mt-1 w-full rounded-lg border border-line bg-white px-4 py-2.5 text-ink";

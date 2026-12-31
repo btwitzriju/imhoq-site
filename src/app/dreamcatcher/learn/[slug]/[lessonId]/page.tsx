@@ -4,6 +4,7 @@ import { currentUser } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { toggleProgress } from "@/lib/student-actions";
 import { RichText } from "@/components/rich-text";
+export const metadata = { title: "Lesson | Dreamcatcher Academy", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function Lesson({ params }: { params: Promise<{ slug: string; lessonId: string }> }) {
@@ -14,7 +15,8 @@ export default async function Lesson({ params }: { params: Promise<{ slug: strin
   if (!l) notFound();
   const user = await currentUser();
   const enrolled = !!user && (user.role === "admin" || (await query<{ id: number }>("SELECT id FROM enrollments WHERE user_id = ? AND course_id = ? AND status = 'active'", [user.id, l.course_id])).length > 0);
-  if (!enrolled && !l.is_free_preview) redirect(user ? `/dreamcatcher/courses/${slug}` : "/dreamcatcher/login");
+  if (!enrolled && !l.is_free_preview)
+    redirect(user ? `/dreamcatcher/courses/${slug}` : `/dreamcatcher/login?next=${encodeURIComponent(`/dreamcatcher/learn/${slug}/${lid}`)}`);
   const [resources, done] = await Promise.all([
     query<{ id: number; title: string; file_url: string; kind: string }>("SELECT id, title, file_url, kind FROM resources WHERE lesson_id = ? ORDER BY id", [lid]),
     user ? query<{ lesson_id: number }>("SELECT lesson_id FROM lesson_progress WHERE user_id = ? AND lesson_id = ?", [user.id, lid]) : Promise.resolve([]),
@@ -30,7 +32,7 @@ export default async function Lesson({ params }: { params: Promise<{ slug: strin
         <ul className="mt-3 grid gap-2">{resources.map((r) => (
           <li key={r.id}><a href={r.file_url} target="_blank" rel="noreferrer" className="inline-block rounded-xl border border-line bg-white px-4 py-2 text-ink hover:border-ember">{r.kind === "link" ? "Open link: " : "Open file: "}{r.title}</a></li>))}
         </ul></>)}
-      {enrolled && user?.role !== "admin" && (
+      {enrolled && user?.role === "student" && (
         <form action={toggleProgress} className="mt-10">
           <input type="hidden" name="lesson_id" value={l.id} />
           <button name="done" value={isDone ? "0" : "1"} className={`btn ${isDone ? "" : "btn-primary"}`}>{isDone ? "Done. Mark as not done" : "Mark as complete"}</button>

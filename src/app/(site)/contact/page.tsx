@@ -4,7 +4,12 @@ import { EnquiryForm } from "@/components/enquiry-form";
 import { grievance } from "@/lib/site";
 import { getSettings, wa } from "@/lib/settings";
 import { dbReady } from "@/lib/flags";
-export const metadata = { title: "Contact | ImHoq" };
+import { pageMetadata } from "@/lib/seo";
+export const metadata = pageMetadata({
+  title: "Contact",
+  description: "Contact imhoq in Jibantala, Canning, South 24 Parganas, West Bengal. Call or WhatsApp 7872592625, or email hello@imhoq.com for websites, software, digital marketing, AI services and Dreamcatcher Academy courses.",
+  path: "/contact",
+});
 export default async function Contact() {
   const s = await getSettings();
   return (

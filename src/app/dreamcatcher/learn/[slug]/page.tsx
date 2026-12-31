@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { currentUser } from "@/lib/auth";
+import { currentUser, panelFor } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { fmtDateTime } from "@/lib/learn";
+export const metadata = { title: "My course | Dreamcatcher Academy", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 type Course = { id: number; title: string; summary: string | null };
 export default async function Learn({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const user = await currentUser();
-  if (!user) redirect("/dreamcatcher/login");
+  if (!user) redirect(`/dreamcatcher/login?next=${encodeURIComponent(`/dreamcatcher/learn/${slug}`)}`);
+  if (user.role === "client" || user.role === "team") redirect(panelFor(user.role)); // admin may preview lessons
   const course = (await query<Course>("SELECT id, title, summary FROM courses WHERE slug = ?", [slug]))[0];
   if (!course) notFound();
   const enrolled = user.role === "admin" || (await query<{ id: number }>("SELECT id FROM enrollments WHERE user_id = ? AND course_id = ? AND status = 'active'", [user.id, course.id])).length > 0;
@@ -27,9 +29,9 @@ export default async function Learn({ params }: { params: Promise<{ slug: string
   const pct = total ? Math.round((count / total) * 100) : 0;
   return (
     <div className="mx-auto max-w-4xl px-6 py-12">
-      <Link href="/dreamcatcher/account" className="text-sm hover:text-ink">Back to my account</Link>
+      <Link href={user.role === "admin" ? "/admin/crm" : "/dreamcatcher/account"} className="text-sm hover:text-ink">{user.role === "admin" ? "Back to CRM (admin preview)" : "Back to my account"}</Link>
       <h1 className="mt-2 font-display text-3xl font-bold text-ink">{course.title}</h1>
-      <div className="mt-4 h-2 overflow-hidden rounded-full bg-mist"><div className="h-full bg-ember" style={{ width: `${pct}%` }} /></div>
+      <div className="mt-4 h-2 overflow-hidden rounded-full bg-mist" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Course progress"><div className="h-full bg-ember" style={{ width: `${pct}%` }} /></div>
       <p className="mt-1 text-sm">{total ? `${count} of ${total} lessons done (${pct}%)` : "Lessons will be added soon."}</p>
       {(p?.group_link || p?.live_class_link) && (
         <div className="mt-5 flex flex-wrap gap-3">
@@ -53,6 +55,7 @@ export default async function Learn({ params }: { params: Promise<{ slug: string
         </section>))}
       </div>
       {!modules.length && <p className="mt-3">Course material will appear here after the lessons are added.</p>}
+      {modules.length > 0 && !lessons.length && <p className="mt-3">Lessons will appear here soon.</p>}
     </div>
   );
 }

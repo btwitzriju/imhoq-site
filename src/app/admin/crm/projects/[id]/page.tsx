@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
+import { requireCrm } from "@/lib/crm-access";
 import { query } from "@/lib/db";
 import { PROJECT_STATUSES, SERVICES, inr, num, dateStr } from "@/lib/crm";
 import { saveProjectCrm, addProjectTask, toggleProjectTask, deleteProjectTask } from "@/lib/crm-actions";
@@ -46,7 +46,7 @@ export default async function ProjectDetail({ params, searchParams }: { params: 
           </li>
         ))}
       </ul>
-      {!tasks.length && <p className="mt-3">No checklist items yet.</p>}
+      {!tasks.length && <p className="mt-3 text-(--crm-dim)">No checklist items yet. Add the first step above so progress is easy to track.</p>}
       <form action={addProjectTask} className="mt-4 flex flex-wrap gap-2">
         <input type="hidden" name="project_id" value={pid} />
         <input name="title" required placeholder="New checklist item, e.g. Content received" className="w-full max-w-md rounded-xl border border-(--crm-border) bg-(--crm-surface) px-4 py-2.5 text-(--crm-ink)" />

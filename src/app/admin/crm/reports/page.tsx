@@ -1,5 +1,5 @@
 import { query } from "@/lib/db";
-import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
+import { requireCrm } from "@/lib/crm-access";
 import { inr, num, label } from "@/lib/crm";
 import { CrmShell, Stat, Table, td, tr } from "@/components/crm-ui";
 export const dynamic = "force-dynamic";
@@ -65,7 +65,7 @@ export default async function Reports() {
             <tr key={r.source} className={tr}><td className={td}>{label(r.source)}</td><td className={td}>{r.n}</td><td className={td}>{r.won}</td></tr>
           ))}
         </Table>
-      ) : <p className="mt-3">No leads yet.</p>}
+      ) : <p className="mt-3 text-(--crm-dim)">No leads yet. Website enquiries land in Leads automatically; source-wise numbers will appear here.</p>}
 
       <h2 className="mt-10 text-xl font-extrabold text-(--crm-ink)">Billed by service</h2>
       {byService.length ? (

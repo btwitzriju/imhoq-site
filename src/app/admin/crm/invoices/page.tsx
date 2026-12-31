@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
+import { requireCrm } from "@/lib/crm-access";
 import { query } from "@/lib/db";
 import { inr, num, dateStr, invoiceState } from "@/lib/crm";
 import { saveInvoice, deleteInvoice } from "@/lib/crm-actions";

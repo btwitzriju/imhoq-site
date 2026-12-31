@@ -6,7 +6,8 @@ import { CrmNav } from "@/components/crm-nav";
 import { CrmServiceWorker } from "@/components/crm-pwa";
 
 export const metadata: Metadata = {
-  title: "CRM | ImHoq",
+  title: "CRM | imhoq",
+  robots: { index: false, follow: false },
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [

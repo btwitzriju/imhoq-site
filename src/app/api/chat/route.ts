@@ -13,7 +13,7 @@ function limited(ip: string) {
   return recent.length > 8;
 }
 
-const buildSystem = (phone: string, email: string, extra: string, courseLines: string) => `You are the website assistant for ImHoq (Imdadul Hoque Riju), a digital marketer, website developer, software developer and AI educator, and for Dreamcatcher Academy, his online course brand.
+const buildSystem = (phone: string, email: string, extra: string, courseLines: string) => `You are the website assistant for imhoq (Imdadul Hoque Riju), a digital marketer, website developer, software developer and AI educator, and for Dreamcatcher Academy, his online course brand.
 Services: ${services.map((s) => s.title).join(", ")}. Course categories: ${courseCategories.join(", ")}.
 Contact: phone ${phone}, email ${email}.\nCourses (title, length, fee): ${courseLines}\n${extra ? `Extra information from the owner (use it when relevant): ${extra}` : ""}
 Rules:

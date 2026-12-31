@@ -57,7 +57,7 @@ export default async function TeamMemberDetail({ params, searchParams }: { param
             <p className="mt-1 text-sm text-(--crm-dim)">
               {loginUser
                 ? <>Login ache: <strong className="text-(--crm-ink)">{loginUser.email}</strong> · Access: {memberPerms.join(", ") || "kono section na"}{m.status !== "active" ? " · Member inactive, login bondho" : ""}</>
-                : "Ekhnno login nei. Email + temporary password diye login banao, tarpor member-ke diye dao. Se imhoq.com/dreamcatcher/login theke dhuke sudhu tick deoya section gulo dekhbe."}
+                : "Ekhnno login nei. Email + temporary password diye login banao, tarpor member-ke diye dao. Se imhoq.com/crm/login theke dhuke sudhu tick deoya section gulo dekhbe."}
             </p>
             <form action={saveTeamLogin} className="mt-4 grid gap-4 md:grid-cols-2">
               <input type="hidden" name="member_id" value={mid} />
@@ -106,7 +106,7 @@ export default async function TeamMemberDetail({ params, searchParams }: { param
             </tr>
           ))}
         </Table>
-      ) : <p className="mt-3">No payments recorded yet.</p>}
+      ) : <p className="mt-3 text-(--crm-dim)">No salary/payment recorded yet. Add one above when you pay this member.</p>}
       <form action={addTeamPayment} className="mt-4 grid gap-4 md:grid-cols-4">
         <input type="hidden" name="member_id" value={mid} />
         <Field label="Period"><input name="period_label" defaultValue={thisMonth} placeholder="2026-12 or project name" className={inputCls} /></Field>
@@ -156,7 +156,7 @@ export default async function TeamMemberDetail({ params, searchParams }: { param
           ))}
         </Table>
       )}
-      {!tasks.length && !projects.length && !leads.length && !followups.length && <p className="mt-3">No work assigned yet.</p>}
+      {!tasks.length && !projects.length && !leads.length && !followups.length && <p className="mt-3 text-(--crm-dim)">No work assigned yet. Assign a task above, or assign leads/projects to this member from their pages.</p>}
 
       <details className="mt-10 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5">
         <summary className="cursor-pointer text-lg font-extrabold text-(--crm-ink)">Edit member</summary>

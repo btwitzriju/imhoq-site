@@ -6,7 +6,7 @@ import { PAGE_SLUGS } from "@/lib/pages";
 import { CrmShell, inputCls } from "@/components/crm-ui";
 import { FileField } from "@/components/file-field";
 import { InstallAppHint } from "@/components/crm-pwa";
-export const metadata = { title: "Settings | CRM | ImHoq" };
+export const metadata = { title: "Settings | CRM | imhoq" };
 export const dynamic = "force-dynamic";
 
 // Everything editable in the website admin, inside CRM Settings:
@@ -23,7 +23,7 @@ const CRUD_LINKS: [string, string, string][] = [
   ["Testimonials", "/admin/testimonials", "Client testimonials"],
   ["Book a session", "/admin/sessions", "Session tiers and pricing"],
   ["Blog", "/admin/blog", "Blog posts (Add post)"],
-  ["Website dashboard", "/admin", "Leads, payments and starter content"],
+  ["Website dashboard", "/admin", "Website stats, course payments and quick links (no CRM data)"],
 ];
 
 export default async function CrmSettings({ searchParams }: { searchParams: Promise<{ saved?: string; err?: string }> }) {

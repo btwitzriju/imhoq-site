@@ -1,5 +1,5 @@
 import { query } from "@/lib/db";
-import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
+import { requireCrm } from "@/lib/crm-access";
 import { FOLLOWUP_TYPES, dateStr, waChat, label } from "@/lib/crm";
 import { saveFollowup, doneFollowup, deleteFollowup } from "@/lib/crm-actions";
 import { ConfirmButton } from "@/components/confirm-button";
@@ -72,7 +72,7 @@ export default async function Followups({ searchParams }: { searchParams: Promis
           <h2 className="mt-10 text-xl font-extrabold text-(--crm-ink)">Lead follow-up dates</h2>
           <Table head={["Date", "Lead", "Status", ""]}>
             {leadReminders.map((l) => {
-              const wa = waChat(l.phone, `Hello ${l.name}, this is Imdadul Hoque Riju from ImHoq, following up on your enquiry.`);
+              const wa = waChat(l.phone, `Hello ${l.name}, this is Imdadul Hoque Riju from imhoq, following up on your enquiry.`);
               return (
                 <tr key={l.id} className={tr}>
                   <td className={td}>{dateStr(l.next_followup_on)}{dateStr(l.next_followup_on) < today ? <> <Badge value="overdue" /></> : null}</td>
@@ -94,7 +94,7 @@ export default async function Followups({ searchParams }: { searchParams: Promis
             <h2 className="mt-10 text-xl font-extrabold text-(--crm-ink)">{title} ({list.length})</h2>
             <Table head={["Date", "Who", "Type", "Assigned", "Notes", ""]}>
               {list.map((f) => {
-                const wa = waChat(f.phone, `Hello ${f.who ?? ""}, this is Imdadul Hoque Riju from ImHoq.`);
+                const wa = waChat(f.phone, `Hello ${f.who ?? ""}, this is Imdadul Hoque Riju from imhoq.`);
                 return (
                   <tr key={f.id} className={tr}>
                     <td className={td}>{dateStr(f.due_on)}</td>

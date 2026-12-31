@@ -4,7 +4,18 @@ import { PayBox } from "@/components/pay-box";
 import { getCourse, getSession } from "@/lib/data";
 import { dbReady } from "@/lib/flags";
 import { getSettings, wa } from "@/lib/settings";
+import { pageMetadata } from "@/lib/seo";
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ kind: string; slug: string }> }) {
+  const { kind, slug } = await params;
+  const item = kind === "course" ? await getCourse(slug) : kind === "session" ? await getSession(slug) : null;
+  return pageMetadata({
+    title: item ? `Pay for ${item.title}` : "Payment",
+    description: "Pay imhoq by UPI, then send the transaction ID to confirm.",
+    noIndex: true,
+  });
+}
 export default async function Pay({ params }: { params: Promise<{ kind: string; slug: string }> }) {
   const { kind, slug } = await params;
   if (kind !== "course" && kind !== "session") notFound();

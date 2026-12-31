@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
+import { requireCrm } from "@/lib/crm-access";
 import { query } from "@/lib/db";
 import { QUOTE_STATUSES, dateStr, num, type Item } from "@/lib/crm";
 import { saveQuotation, quotationToInvoice } from "@/lib/crm-actions";

@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { query, run } from "./db";
-import { currentUser } from "./auth";
+import { currentUser, requireStudent, requireClient } from "./auth";
 import { saveUpload, deleteFileByUrl } from "./files";
 import { courseEnd } from "./learn";
 
@@ -10,8 +10,9 @@ const phoneOk = (p: string) => /^[+]?[0-9 ()-]{7,18}$/.test(p);
 
 export async function updateProfile(fd: FormData) {
   const BACK = fd.get("back") === "/client/profile" ? "/client/profile" : "/dreamcatcher/account/profile";
-  const u = await currentUser();
-  if (!u) redirect("/dreamcatcher/login");
+  // The form's area must match the role: clients use the client profile,
+  // students the student profile; admin/team are sent to the CRM.
+  const u = BACK === "/client/profile" ? await requireClient() : await requireStudent();
   const name = String(fd.get("name") ?? "").trim().slice(0, 120), phone = String(fd.get("phone") ?? "").trim().slice(0, 20);
   if (name.length < 2) redirect(`${BACK}?err=${encodeURIComponent("Please enter your name.")}`);
   if (!phoneOk(phone)) redirect(`${BACK}?err=${encodeURIComponent("Please enter a valid phone number.")}`);
@@ -35,6 +36,7 @@ export async function updateProfile(fd: FormData) {
 export async function toggleProgress(fd: FormData) {
   const u = await currentUser();
   if (!u) redirect("/dreamcatcher/login");
+  if (u.role !== "student") return; // progress belongs to students only
   const lid = Number(fd.get("lesson_id")) || 0;
   const l = (await query<{ id: number; course_id: number }>("SELECT id, course_id FROM lessons WHERE id = ?", [lid]))[0];
   if (!l) return;
@@ -46,8 +48,7 @@ export async function toggleProgress(fd: FormData) {
 }
 
 export async function requestCertificate(fd: FormData) {
-  const u = await currentUser();
-  if (!u) redirect("/dreamcatcher/login");
+  const u = await requireStudent();
   const cid = Number(fd.get("course_id")) || 0;
   const r = (await query<{ title: string; duration_days: number | null; starts_on: Date | null; enrolled_at: Date }>(
     "SELECT c.title, c.duration_days, c.starts_on, e.enrolled_at FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? AND e.course_id = ? AND e.status = 'active'", [u.id, cid]))[0];

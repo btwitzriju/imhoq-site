@@ -1,12 +1,16 @@
 import Link from "next/link";
 import { nav } from "@/lib/site";
 import { getSettings, wa } from "@/lib/settings";
-import { currentUser } from "@/lib/auth";
+import { currentUser, panelFor } from "@/lib/auth";
 import { MobileNav } from "./mobile-nav";
 
 export async function Header() {
   const [user, s] = await Promise.all([currentUser(), getSettings()]);
-  const [ctaLabel, ctaHref] = !user ? ["Client Login", "/client/login"] : user.role === "admin" ? ["Admin", "/admin"] : user.role === "client" ? ["My area", "/client"] : ["My account", "/dreamcatcher/account"];
+  // Admin/team land in the CRM (website admin is reachable from its sidebar);
+  // students and clients go to their own area; guests get the client login
+  // (student login is in the footer and under Courses).
+  const ctaLabel = !user ? "Client Login" : user.role === "admin" || user.role === "team" ? "CRM" : user.role === "client" ? "My area" : "My account";
+  const ctaHref = !user ? "/client/login" : panelFor(user.role);
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-white">
       <div className="bg-ember py-1.5 text-center text-[13px] font-semibold text-white">
@@ -39,6 +43,8 @@ export async function Footer() {
         <div className="grid content-start gap-2">
           <p className="font-semibold text-white">Explore</p>
           {nav.map(([label, href]) => <Link key={href} href={href} className="hover:text-white">{label}</Link>)}
+          <Link href="/dreamcatcher/login" className="hover:text-white">Student Login</Link>
+          <Link href="/client/login" className="hover:text-white">Client Login</Link>
         </div>
         <div className="grid content-start gap-2">
           <p className="font-semibold text-white">Contact</p>

@@ -1,11 +1,10 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { currentUser } from "@/lib/auth";
+import { requireStudent } from "@/lib/auth";
 import { logout } from "@/lib/actions";
 import { requestCertificate } from "@/lib/student-actions";
 import { query } from "@/lib/db";
 import { courseEnd, fmtDate, fmtDateTime } from "@/lib/learn";
-export const metadata = { title: "My account | Dreamcatcher Academy" };
+export const metadata = { title: "My account | Dreamcatcher Academy", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 type En = { id: number; slug: string; title: string; duration_days: number | null; starts_on: Date | null; enrolled_at: Date; total: number; done: number };
@@ -14,9 +13,7 @@ type Cls = { title: string; starts_at: Date; join_link: string | null; note: str
 
 export default async function Account({ searchParams }: { searchParams: Promise<{ saved?: string; err?: string }> }) {
   const q = await searchParams;
-  const user = await currentUser();
-  if (!user) redirect("/dreamcatcher/login");
-  if (user.role === "client") redirect("/client");
+  const user = await requireStudent(); // client -> client area, admin/team -> CRM
   const [mine, certs, classes] = await Promise.all([
     query<En>("SELECT c.id, c.slug, c.title, c.duration_days, c.starts_on, e.enrolled_at, (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id) AS total, (SELECT COUNT(*) FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id WHERE p.user_id = ? AND l.course_id = c.id) AS done FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? AND e.status = 'active' ORDER BY e.enrolled_at DESC", [user.id, user.id]).catch(() => [] as En[]),
     query<Cert>("SELECT course_id, certificate_no, status FROM certificates WHERE user_id = ?", [user.id]).catch(() => [] as Cert[]),
@@ -36,7 +33,6 @@ export default async function Account({ searchParams }: { searchParams: Promise<
           <div className="mt-3 flex flex-wrap gap-2">
             <Link href="/dreamcatcher/account/profile" className="btn !px-4 !py-1.5 text-sm">Edit profile and photo</Link>
             <Link href="/dreamcatcher/id-card" className="btn !px-4 !py-1.5 text-sm">My ID card</Link>
-            {user.role === "admin" && <Link href="/admin" className="btn btn-primary !px-4 !py-1.5 text-sm">Admin panel</Link>}
           </div>
         </div>
       </div>
@@ -54,9 +50,9 @@ export default async function Account({ searchParams }: { searchParams: Promise<
                 <h3 className="font-display text-xl font-semibold text-ink">{c.title}</h3>
                 <Link href={`/dreamcatcher/learn/${c.slug}`} className="btn btn-primary !px-4 !py-1.5 text-sm">Open course</Link>
               </div>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-mist"><div className="h-full bg-ember" style={{ width: `${pct}%` }} /></div>
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-mist" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${c.title} progress`}><div className="h-full bg-ember" style={{ width: `${pct}%` }} /></div>
               <p className="mt-1 text-sm">{c.total ? `${c.done} of ${c.total} lessons done (${pct}%)` : "Lessons will appear here soon."}{end && ` · Course ends about ${fmtDate(end)}`}</p>
-              <div className="mt-3 text-sm">
+              <div className="mt-3 text-sm"><span className="font-semibold text-ink">Certificate: </span>
                 {cert?.status === "approved" && cert.certificate_no ? <Link href={`/verify/${cert.certificate_no}`} className="underline">View and print your certificate ({cert.certificate_no})</Link>
                   : cert?.status === "pending" ? <span>Certificate requested. Waiting for approval.</span>
                   : ended ? <form action={requestCertificate}><input type="hidden" name="course_id" value={c.id} /><button className="btn !px-4 !py-1.5 text-sm">{cert?.status === "rejected" ? "Ask for the certificate again" : "Request certificate"}</button></form>
@@ -64,7 +60,12 @@ export default async function Account({ searchParams }: { searchParams: Promise<
               </div>
             </div>);
         })}</div>
-      ) : <p className="mt-3">You are not enrolled in a course yet. <Link href="/dreamcatcher/courses" className="underline">See all courses</Link>.</p>}
+      ) : (
+        <div className="mt-4 rounded-2xl border border-line bg-white p-6 text-center">
+          <p>You are not enrolled in a course yet. When you join a course, your lessons, class schedule and certificate will appear here.</p>
+          <Link href="/dreamcatcher/courses" className="btn btn-primary mt-4">Browse courses</Link>
+        </div>
+      )}
 
       {classes.length > 0 && (<>
         <h2 className="mt-12 font-display text-2xl font-bold text-ink">Upcoming classes</h2>

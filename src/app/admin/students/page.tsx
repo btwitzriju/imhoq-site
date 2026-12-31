@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
+export const metadata = { title: "Students | Admin | imhoq" };
 export const dynamic = "force-dynamic";
 
 type U = { id: number; email: string; full_name: string; phone: string | null; student_no: string | null; role: string; created_at: string };
@@ -20,7 +21,7 @@ export default async function Students({ searchParams }: { searchParams: Promise
         <tbody>{rows.map((u) => (
           <tr key={u.id} className="border-b border-line"><td className="py-2 font-semibold text-ink">{u.full_name}</td><td>{u.student_no ?? "-"}</td><td>{u.email}</td><td>{u.phone}</td><td>{u.role}</td>
             <td><Link href={`/admin/students/${u.id}`} className="btn !px-3 !py-1 text-xs">Open</Link></td></tr>))}
-        </tbody></table>{!rows.length && <p className="mt-3">No accounts found.</p>}</div>
+        </tbody></table>{!rows.length && <p className="mt-3">{q.trim() ? <>No accounts match “{q.trim()}”. <Link href="/admin/students" className="underline">Clear the search</Link> to see everyone.</> : "No accounts yet. Students appear here when they register for a course."}</p>}</div>
     </div>
   );
 }

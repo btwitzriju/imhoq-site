@@ -8,7 +8,7 @@ export type Field = { key: string; label: string; section: string; type: FieldTy
 
 // Every editable item of the site. An empty value in the database means "use the built-in default".
 export const FIELDS: Field[] = [
-  { key: "logo_url", label: "ImHoq logo", section: "Images", type: "image", def: "", help: "Not used: header and footer show the built-in imhoq logo." },
+  { key: "logo_url", label: "imhoq logo", section: "Images", type: "image", def: "", help: "Not used: header and footer show the built-in imhoq logo." },
   { key: "academy_logo_url", label: "Dreamcatcher Academy logo", section: "Images", type: "image", def: "" },
   { key: "hero_photo_url", label: "Home page photo", section: "Images", type: "image", def: "", help: "Portrait photo in the home page top section." },
   { key: "about_photo_url", label: "About Me photo", section: "Images", type: "image", def: "" },
@@ -19,7 +19,7 @@ export const FIELDS: Field[] = [
 
   { key: "phone", label: "Phone number", section: "Contact", type: "phone", def: site.phone },
   { key: "email", label: "Email", section: "Contact", type: "email", def: site.email },
-  { key: "whatsapp_number", label: "WhatsApp number (digits with country code, e.g. 919883681819)", section: "Contact", type: "digits", def: site.whatsapp },
+  { key: "whatsapp_number", label: "WhatsApp number (digits with country code, e.g. 917872592625)", section: "Contact", type: "digits", def: site.whatsapp },
   { key: "whatsapp_group_link", label: "WhatsApp group link", section: "Contact", type: "url", def: "", help: "Shown in the footer when filled." },
   { key: "facebook_url", label: "Facebook link", section: "Contact", type: "url", def: site.facebook },
   { key: "instagram_url", label: "Instagram link", section: "Contact", type: "url", def: site.instagram },
@@ -37,20 +37,20 @@ export const FIELDS: Field[] = [
   { key: "notify_email", label: "Email that receives new lead, payment and enquiry alerts", section: "Alerts and booking", type: "email", def: site.email, help: "Needs the SMTP settings on the server." },
   { key: "booking_link", label: "Booking calendar link (Cal.com, Calendly or Google Calendar)", section: "Alerts and booking", type: "url", def: "", help: "Shown to people after they book a session." },
 
-  { key: "about_known_as", label: "Known as", section: "About page box", type: "text", def: "ImHoq" },
+  { key: "about_known_as", label: "Known as", section: "About page box", type: "text", def: "imhoq" },
   { key: "about_occupations", label: "Occupations", section: "About page box", type: "text", def: "Digital marketer, website developer, software developer, AI educator" },
-  { key: "about_education", label: "Education", section: "About page box", type: "text", def: "M.Com" },
-  { key: "about_training", label: "Training", section: "About page box", type: "text", def: "VFX, Arena Animation" },
+  { key: "about_education", label: "Education", section: "About page box", type: "text", def: "B.Com, University of Calcutta (2021); M.Com final year, NSOU" },
+  { key: "about_training", label: "Training", section: "About page box", type: "text", def: "" },
 
   { key: "how_steps", label: "How it works, home page (one step per line: Title | Text)", section: "Home page sections", type: "textarea", max: 1500, def: "Tell me what you need | Send an enquiry, book a session or choose a course.\nGet a clear plan and price | I reply with what is included and what it costs.\nPay by UPI and start | Your booking or course access is confirmed after we check the payment." },
   { key: "faq", label: "Questions people ask, home page (one per line: Question | Answer)", section: "Home page sections", type: "textarea", max: 4000, def: "How do I pay? | Pay by UPI using the UPI ID on the payment page. After paying, send the transaction ID so we can confirm.\nWhen do I get course access? | After we confirm your payment, your course material and class schedule appear in your student account.\nAre the classes live? | Yes. Courses run as live online classes with practical projects. Classes are in Bengali with English terms.\nWill I get a certificate? | Yes. After the course duration ends you can request a certificate. It is issued once approved and can be verified online.\nCan I get a refund? | Our refund rules are on the Refund Policy page. Please read them before you pay." },
   { key: "service_steps", label: "How we work, on every service page (one step per line)", section: "Services page", type: "textarea", max: 1000, def: "You send an enquiry and we talk about your goal.\nI share a plan and a price.\nWe build it together and I deliver on the agreed date." },
 
   { key: "footer_about", label: "Footer description", section: "Footer", type: "textarea", def: "Digital solutions for businesses, and future-ready skills through Dreamcatcher Academy." },
-  { key: "footer_copyright", label: "Footer copyright line", section: "Footer", type: "text", def: "© 2026 ImHoq. All rights reserved." },
+  { key: "footer_copyright", label: "Footer copyright line", section: "Footer", type: "text", def: "© 2026 imhoq. All rights reserved." },
 
-  { key: "crm_company_name", label: "Company name on invoices", section: "CRM", type: "text", def: "ImHoq" },
-  { key: "crm_company_address", label: "Company address on invoices", section: "CRM", type: "textarea", def: "" },
+  { key: "crm_company_name", label: "Company name on invoices", section: "CRM", type: "text", def: "imhoq" },
+  { key: "crm_company_address", label: "Company address on invoices", section: "CRM", type: "textarea", def: "Jibantala, Canning, South 24 Parganas, West Bengal" },
   { key: "crm_gst_number", label: "GST number (leave empty if none)", section: "CRM", type: "text", def: "" },
   { key: "crm_bank_details", label: "Bank details shown on invoices", section: "CRM", type: "textarea", def: "" },
   { key: "crm_invoice_terms", label: "Default invoice terms", section: "CRM", type: "textarea", max: 2000, def: "Payment by UPI or bank transfer. Please pay by the due date." },

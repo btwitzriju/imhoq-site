@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
+import { requireCrm } from "@/lib/crm-access";
 import { query } from "@/lib/db";
 import { PAY_METHODS, inr, num, dateStr, invoiceState, waChat, label, type Item } from "@/lib/crm";
 import { saveInvoice, addPayment, deletePayment, copyInvoice } from "@/lib/crm-actions";
@@ -30,7 +30,7 @@ export default async function InvoiceDetail({ params, searchParams }: { params: 
   const due = total - paid;
   const state = invoiceState(total, paid, dateStr(inv.due_date), String(inv.status));
   const reminder = cust && due > 0
-    ? waChat(cust.phone as string, `Hello ${cust.name}, a gentle reminder from ImHoq: invoice ${inv.invoice_no} has a balance of ${inr(due)}${inv.due_date ? ` (due ${dateStr(inv.due_date)})` : ""}. Please let me know if you need the payment details again. Thank you!`)
+    ? waChat(cust.phone as string, `Hello ${cust.name}, a gentle reminder from imhoq: invoice ${inv.invoice_no} has a balance of ${inr(due)}${inv.due_date ? ` (due ${dateStr(inv.due_date)})` : ""}. Please let me know if you need the payment details again. Thank you!`)
     : null;
   const today = new Date().toISOString().slice(0, 10);
 

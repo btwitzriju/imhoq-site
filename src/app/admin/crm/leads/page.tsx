@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
+import { requireCrm } from "@/lib/crm-access";
 import { query } from "@/lib/db";
 import { LEAD_STATUSES, LEAD_SOURCES, SERVICES, inr, dateStr, waChat } from "@/lib/crm";
 import { saveLead, deleteLeadCrm, convertLead, importLeadsCsv, updateLeadStatus } from "@/lib/crm-actions";
@@ -42,7 +42,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <CrmShell title="Leads" subtitle="Website enquiries and new business leads" saved={sp.saved} err={sp.err}>
-      <p className="mt-2">Website enquiry and popup leads land here automatically. Students stay in <Link href="/admin/students" className="underline">Students</Link>; won leads become Customers.</p>
+      <p className="mt-2">Website enquiry and popup leads land here automatically.{access.isAdmin && <> Students stay in <Link href="/admin/students" className="underline">Students</Link>;</>} won leads become Customers.</p>
       {sp.msg && (
         <p role="status" className="no-print mt-4 rounded-xl bg-(--crm-soft) px-4 py-2.5 text-sm font-bold text-(--crm-accent)">{sp.msg.slice(0, 300)}</p>
       )}
@@ -100,7 +100,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
 
       <Table head={["Lead", "Contact", "Service / budget", "Status / Reply", "Follow-up", "Assigned", ""]}>
         {leads.map((l) => {
-          const wa = waChat(l.phone, `Hello ${l.name}, this is Imdadul Hoque Riju from ImHoq. Thank you for your enquiry${l.interest ? ` about ${l.interest}` : ""}. When is a good time to talk?`);
+          const wa = waChat(l.phone, `Hello ${l.name}, this is Imdadul Hoque Riju from imhoq. Thank you for your enquiry${l.interest ? ` about ${l.interest}` : ""}. When is a good time to talk?`);
           return (
             <tr key={l.id} id={`lead-${l.id}`} className={`${tr} scroll-mt-24 ${sp.updated === String(l.id) ? "outline-2 outline-(--crm-accent) [&>td]:bg-(--crm-soft)" : ""}`}>
               <td className={td}>

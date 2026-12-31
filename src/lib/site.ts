@@ -1,12 +1,12 @@
-// All values here are placeholders. They move to the site_settings table (admin dashboard) in Phase 5.
+// Built-in defaults. Live values can be changed in admin Site settings (site_settings table).
 export const site = {
-  name: "ImHoq",
+  name: "imhoq",
   fullName: "Imdadul Hoque Riju",
   whatsapp: "917872592625", // digits with country code, e.g. 91XXXXXXXXXX
   email: "hello@imhoq.com",
   phone: "7872592625",
-  upiId: "imdadultechnology@ybl", // payments by UPI; admin can change this later
-  payeeName: "ImHoq",
+  upiId: "imhoq@ybl", // payments by UPI; admin can change in Site settings
+  payeeName: "imhoq",
   facebook: "https://www.facebook.com/profile.php?id=61593379142144",
   instagram: "https://www.instagram.com/im_hoq/",
 };
@@ -42,7 +42,7 @@ export const sessions = [
 export const grievance = { name: "Imdadul Hoque Riju", designation: "Grievance Officer", phone: site.phone, email: site.email };
 
 export const portfolio = [
-  { slug: "imhoq-academy-website", title: "ImHoq and Dreamcatcher Academy website", category: "Website Design & Development", kind: "in_progress", summary: "One website for a personal brand, six services and an online academy with courses, student accounts and certificates.", problem: "Services, online courses, student sign-in and enquiries were spread across separate places, with no single professional home online.", solution: "A single site with service and course pages, UPI-based enrolment, student dashboards, certificates, an admin panel for all content, and an AI chat assistant.", tools: ["Next.js", "Tailwind CSS", "MySQL", "Hostinger"], deliverables: ["Public website with services, courses and booking", "Student accounts, class schedule and ID card", "Certificate approval and verification", "Admin panel for content, leads and payments"] },
+  { slug: "imhoq-academy-website", title: "imhoq and Dreamcatcher Academy website", category: "Website Design & Development", kind: "in_progress", summary: "One website for a personal brand, six services and an online academy with courses, student accounts and certificates.", problem: "Services, online courses, student sign-in and enquiries were spread across separate places, with no single professional home online.", solution: "A single site with service and course pages, UPI-based enrolment, student dashboards, certificates, an admin panel for all content, and an AI chat assistant.", tools: ["Next.js", "Tailwind CSS", "MySQL", "Hostinger"], deliverables: ["Public website with services, courses and booking", "Student accounts, class schedule and ID card", "Certificate approval and verification", "Admin panel for content and payments, CRM for leads and clients"] },
   { slug: "local-business-website", title: "Local business website", category: "Website Design & Development", kind: "sample", summary: "A fast, mobile-friendly website for a small shop or service business.", problem: "Many small businesses depend on word of mouth and have no website that customers can find or trust.", solution: "A clear home page, product or service list, contact buttons and a map, built for phones first.", tools: ["HTML and CSS", "WordPress or Next.js", "Google Business Profile"], deliverables: ["Home, services and contact pages", "Call and WhatsApp buttons", "Basic search-engine setup"] },
   { slug: "school-management-system", title: "School management system", category: "Custom Software Development", kind: "sample", summary: "One tool for admin, teachers and students to handle notices, fees, salary slips and messages.", problem: "Schools often manage fees, notices and staff pay on paper or in scattered spreadsheets.", solution: "A web app with separate logins for admin, teachers and students, fee tracking, payslips, notices and messages.", tools: ["JavaScript", "Database", "Role-based logins"], deliverables: ["Admin, teacher and student dashboards", "Fee chart and payslip generation", "Notices and messages"] },
   { slug: "social-media-campaign", title: "30-day social media campaign", category: "Digital Marketing", kind: "sample", summary: "A month-long content and ads plan for a small business.", problem: "Posting without a plan brings little reach and no clear way to tell what works.", solution: "A content calendar, post designs, a small ads test and a weekly report that shows what to repeat.", tools: ["Meta Business Suite", "Canva", "Google Analytics"], deliverables: ["30-day content calendar", "Ad setup and audience plan", "Weekly performance report"] },

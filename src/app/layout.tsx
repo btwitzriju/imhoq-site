@@ -1,10 +1,46 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { AUTHOR, BRAND, DEFAULT_DESCRIPTION, LOGO_PATH, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.SITE_URL ?? "https://imhoq.com"),
-  title: "ImHoq | Digital Marketer, Developer and AI Educator",
-  description: "Imdadul Hoque Riju (ImHoq): websites, software, digital marketing and AI services, plus Dreamcatcher Academy online courses.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "imhoq | Digital Marketer, Website & Software Developer and AI Educator",
+    template: "%s | imhoq",
+  },
+  description: DEFAULT_DESCRIPTION,
+  keywords: [
+    "imhoq", "Imdadul Hoque Riju", "digital marketing", "website development",
+    "software development", "AI automation", "AI video production",
+    "business digitalization", "Dreamcatcher Academy", "online courses",
+    "Canning", "South 24 Parganas", "West Bengal",
+  ],
+  authors: [{ name: AUTHOR, url: "/about" }],
+  creator: AUTHOR,
+  publisher: BRAND,
+  applicationName: BRAND,
+  category: "Digital marketing, web development and online education",
+  alternates: { canonical: "/" },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
+  openGraph: {
+    title: "imhoq | Digital Marketer, Website & Software Developer and AI Educator",
+    description: DEFAULT_DESCRIPTION,
+    url: "/",
+    siteName: BRAND,
+    locale: "en_IN",
+    type: "website",
+    images: [{ url: LOGO_PATH, width: 700, height: 245, alt: "imhoq logo" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "imhoq | Digital Marketer, Website & Software Developer and AI Educator",
+    description: DEFAULT_DESCRIPTION,
+    images: [{ url: LOGO_PATH, alt: "imhoq logo" }],
+  },
   icons: {
     icon: [
       { url: "/icons/crm-192.png?v=2", sizes: "192x192", type: "image/png" },

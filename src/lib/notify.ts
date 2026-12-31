@@ -12,10 +12,10 @@ async function safe(to: string, subject: string, text: string) {
 }
 export async function notifyAdmin(subject: string, text: string) {
   const s = await getSettings();
-  await safe(s.notify_email, `[ImHoq] ${subject}`, text);
+  await safe(s.notify_email, `[imhoq] ${subject}`, text);
 }
 export async function notifyUser(to: string | null | undefined, subject: string, text: string) {
   if (!to) return;
   const s = await getSettings();
-  await safe(to, subject, `${text}\n\nImHoq / Dreamcatcher Academy\nPhone: ${s.phone}\nEmail: ${s.email}`);
+  await safe(to, subject, `${text}\n\nimhoq / Dreamcatcher Academy\nPhone: ${s.phone}\nEmail: ${s.email}`);
 }

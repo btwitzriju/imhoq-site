@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 type Msg = { role: "user" | "assistant"; content: string };
-const hello: Msg = { role: "assistant", content: "Hi! I am the ImHoq assistant. Ask me about services, courses or booking a session." };
+const hello: Msg = { role: "assistant", content: "Hi! I am the imhoq assistant. Ask me about services, courses or booking a session." };
 
 export function ChatWidget() {
   const [open, setOpen] = useState(false);

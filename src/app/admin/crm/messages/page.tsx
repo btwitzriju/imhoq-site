@@ -5,7 +5,7 @@ import { num } from "@/lib/crm";
 import { sendCrmMessage, sendNotice, deleteNotice, markNoticeRead } from "@/lib/crm-actions";
 import { ConfirmButton } from "@/components/confirm-button";
 import { CrmShell, Avatar, Empty, Field, inputCls, smallBtn } from "@/components/crm-ui";
-export const metadata = { title: "Messages | CRM | ImHoq" };
+export const metadata = { title: "Messages | CRM | imhoq" };
 export const dynamic = "force-dynamic";
 
 type Msg = { id: number; sender: "admin" | "member"; body: string; created_at: string };
@@ -137,7 +137,7 @@ export default async function Messages({ searchParams }: { searchParams: Promise
             </article>
           );
         })}
-        {!notices.length && <Empty>Ekhnno kono notice nei.</Empty>}
+        {!notices.length && <Empty>Ekhnno kono notice nei.{access.isAdmin ? " Upor theke notice pathale sob team member ekhane pabe." : " Admin notice pathale ekhane dekhabe."}</Empty>}
       </div>
     </section>
   );
