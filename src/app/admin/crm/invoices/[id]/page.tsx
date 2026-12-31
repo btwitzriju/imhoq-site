@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
 import { query } from "@/lib/db";
-import { PAY_METHODS, inr, num, dateStr, itemsToText, invoiceState, waChat, label, type Item } from "@/lib/crm";
+import { PAY_METHODS, inr, num, dateStr, invoiceState, waChat, label, type Item } from "@/lib/crm";
 import { saveInvoice, addPayment, deletePayment, copyInvoice } from "@/lib/crm-actions";
 import { ConfirmButton } from "@/components/confirm-button";
 import { PrintButton } from "@/components/print-button";
 import { CrmDoc } from "@/components/crm-doc";
 import { CrmShell, Badge, Field, Options, Table, td, tr, inputCls } from "@/components/crm-ui";
+import { CrmItemEditor } from "@/components/crm-item-editor";
 export const dynamic = "force-dynamic";
 
 export default async function InvoiceDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; err?: string }> }) {
@@ -65,10 +66,10 @@ export default async function InvoiceDetail({ params, searchParams }: { params: 
               </tr>
             ))}
           </Table>
-        ) : <p className="mt-3">No payment received yet.</p>}
+        ) : <p className="mt-3 text-(--crm-dim)">No payment received yet. When the customer pays, add the amount below — the balance due updates automatically.</p>}
         <form action={addPayment} className="mt-4 grid gap-4 md:grid-cols-4">
           <input type="hidden" name="invoice_id" value={iid} />
-          <Field label="Amount (₹) *"><input name="amount" type="number" min="0" step="any" required defaultValue={due > 0 ? due : ""} className={inputCls} /></Field>
+          <Field label="Amount (₹) *"><input name="amount" type="number" min="1" step="any" required defaultValue={due > 0 ? due : ""} className={inputCls} /></Field>
           <Field label="Date"><input name="paid_on" type="date" defaultValue={today} className={inputCls} /></Field>
           <Field label="Method"><select name="method" defaultValue="upi" className={inputCls}><Options values={PAY_METHODS} current="upi" /></select></Field>
           <Field label="Transaction ID"><input name="transaction_id" className={inputCls} /></Field>
@@ -87,8 +88,6 @@ export default async function InvoiceDetail({ params, searchParams }: { params: 
           </Field>
           <Field label="Issue date"><input name="issue_date" type="date" defaultValue={dateStr(inv.issue_date)} className={inputCls} /></Field>
           <Field label="Due date"><input name="due_date" type="date" defaultValue={dateStr(inv.due_date)} className={inputCls} /></Field>
-          <Field label="Discount (₹)"><input name="discount" type="number" min="0" step="any" defaultValue={num(inv.discount)} className={inputCls} /></Field>
-          <Field label="GST %"><input name="gst_percent" type="number" min="0" max="100" step="any" defaultValue={num(inv.gst_percent)} className={inputCls} /></Field>
           <Field label="Status">
             <select name="status" defaultValue={String(inv.status)} className={inputCls}>
               <option value="sent">Sent</option><option value="draft">Draft</option><option value="cancelled">Cancelled</option>
@@ -98,9 +97,7 @@ export default async function InvoiceDetail({ params, searchParams }: { params: 
             <input type="checkbox" name="is_recurring" defaultChecked={Boolean(inv.is_recurring)} /> Monthly recurring invoice
           </label>
           <div className="md:col-span-3">
-            <Field label="Items — one per line: Service | description | quantity | rate">
-              <textarea name="items" rows={4} required defaultValue={itemsToText(items)} className={inputCls} />
-            </Field>
+            <CrmItemEditor initialItems={items} initialDiscount={num(inv.discount)} initialGst={num(inv.gst_percent)} />
           </div>
           <div className="md:col-span-3"><Field label="Terms"><textarea name="terms" rows={2} defaultValue={inv.terms ? String(inv.terms) : ""} className={inputCls} /></Field></div>
           <div><button className="btn btn-primary">Save invoice</button></div>

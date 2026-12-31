@@ -54,7 +54,7 @@ export default async function Reports() {
             </div>
           ))}
         </div>
-      ) : <p className="mt-3">No payments recorded yet.</p>}
+      ) : <p className="mt-3 text-(--crm-dim)">No payments recorded yet. Add payments from an invoice page and monthly income will appear here.</p>}
 
       <h2 className="mt-10 text-xl font-extrabold text-(--crm-ink)">Leads by source</h2>
       {bySource.length ? (
@@ -72,7 +72,7 @@ export default async function Reports() {
             <tr key={r.service_name} className={tr}><td className={td}>{r.service_name}</td><td className={td}>{inr(r.amount)}</td></tr>
           ))}
         </Table>
-      ) : <p className="mt-3">No invoices yet.</p>}
+      ) : <p className="mt-3 text-(--crm-dim)">No invoices yet. Create one from Invoices and service-wise billing will appear here.</p>}
     </CrmShell>
   );
 }

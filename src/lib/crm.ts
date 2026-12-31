@@ -73,3 +73,36 @@ export function invoiceState(total: number, paid: number, dueDate: string, store
   if (paid > 0) return "partially_paid";
   return "due";
 }
+
+// Amount in words in the Indian numbering system (thousand / lakh / crore),
+// for the "Amount in words" line on invoices and quotations.
+const ONES = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
+  "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+const TENS = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+function twoDigits(n: number): string {
+  if (n < 20) return ONES[n];
+  return TENS[Math.floor(n / 10)] + (n % 10 ? " " + ONES[n % 10] : "");
+}
+function threeDigits(n: number): string {
+  const h = Math.floor(n / 100), rest = n % 100;
+  return [h ? ONES[h] + " Hundred" : "", rest ? twoDigits(rest) : ""].filter(Boolean).join(" ");
+}
+export function amountInWords(value: number): string {
+  const total = Math.round(Math.max(0, num(value)) * 100) / 100;
+  const rupees = Math.floor(total);
+  const paise = Math.round((total - rupees) * 100);
+  let words = "Zero";
+  if (rupees > 0) {
+    const crore = Math.floor(rupees / 10000000);
+    const lakh = Math.floor((rupees % 10000000) / 100000);
+    const thousand = Math.floor((rupees % 100000) / 1000);
+    const rest = rupees % 1000;
+    words = [
+      crore ? threeDigits(crore) + " Crore" : "",
+      lakh ? twoDigits(lakh) + " Lakh" : "",
+      thousand ? twoDigits(thousand) + " Thousand" : "",
+      rest ? threeDigits(rest) : "",
+    ].filter(Boolean).join(" ");
+  }
+  return `Rupees ${words}${paise ? ` and ${twoDigits(paise)} Paise` : ""} Only`;
+}

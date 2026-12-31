@@ -19,7 +19,7 @@ type Lead = {
   customer_id: number | null; created_at: string; assignee: string | null;
 };
 
-export default async function Leads({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; edit?: string; saved?: string; err?: string; msg?: string; updated?: string }> }) {
+export default async function Leads({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; edit?: string; new?: string; saved?: string; err?: string; msg?: string; updated?: string }> }) {
   const sp = await searchParams;
   const status = sp.status ?? "";
   const q = (sp.q ?? "").trim().slice(0, 60);
@@ -66,7 +66,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
         <button className="btn">Search</button>
       </form>
 
-      <details className="mt-6 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5" open={Boolean(editing)}>
+      <details className="mt-6 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5" open={Boolean(editing || sp.new)}>
         <summary className="cursor-pointer text-lg font-extrabold text-(--crm-ink)">{editing ? `Edit lead: ${editing.name}` : "Add a lead"}</summary>
         <form action={saveLead} className="mt-4 grid gap-4 md:grid-cols-3">
           {editing && <input type="hidden" name="id" value={editing.id} />}
@@ -144,7 +144,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
           );
         })}
       </Table>
-      {!leads.length && <p className="mt-3">No leads found.</p>}
+      {!leads.length && <p className="mt-3 text-(--crm-dim)">No leads found{q || status ? " for this search/filter — clear it to see all leads" : ""}. New website enquiries appear here automatically, or add a lead with the form above.</p>}
     </CrmShell>
   );
 }

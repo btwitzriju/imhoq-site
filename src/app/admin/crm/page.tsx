@@ -27,6 +27,17 @@ export default async function CrmDashboard({ searchParams }: { searchParams: Pro
       one("SELECT COUNT(*) AS v FROM crm_team_tasks WHERE status IN ('todo','in_progress','blocked') AND due_on < CURDATE()"),
       one("SELECT COUNT(*) AS v FROM crm_renewals WHERE status = 'active' AND expiry_on BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 30 DAY)"),
     ]);
+    const [totalBilled, totalCollected, monthBilled, gstBilled, teamPaidTotal, teamPaidMonth, totalLeads, activeProjects, quotePending] = await Promise.all([
+      one("SELECT COALESCE(SUM(total),0) AS v FROM crm_invoices WHERE status = 'sent'"),
+      one("SELECT COALESCE(SUM(amount),0) AS v FROM crm_payments"),
+      one("SELECT COALESCE(SUM(total),0) AS v FROM crm_invoices WHERE status = 'sent' AND YEAR(issue_date) = YEAR(CURDATE()) AND MONTH(issue_date) = MONTH(CURDATE())"),
+      one("SELECT COALESCE(SUM(gst_amount),0) AS v FROM crm_invoices WHERE status = 'sent'"),
+      one("SELECT COALESCE(SUM(amount),0) AS v FROM crm_team_payments"),
+      one("SELECT COALESCE(SUM(amount),0) AS v FROM crm_team_payments WHERE YEAR(paid_on) = YEAR(CURDATE()) AND MONTH(paid_on) = MONTH(CURDATE())"),
+      one("SELECT COUNT(*) AS v FROM leads"),
+      one("SELECT COUNT(*) AS v FROM crm_projects WHERE status IN ('not_started','in_progress','waiting_client','review')"),
+      one("SELECT COALESCE(SUM(total),0) AS v FROM crm_quotations WHERE status = 'sent'"),
+    ]);
     const pipeline = await query<{ status: string; n: number }>("SELECT status, COUNT(*) AS n FROM leads GROUP BY status");
     const pipeMap = new Map(pipeline.map((p) => [p.status, num(p.n)]));
     const pipeMax = Math.max(1, ...LEAD_STATUSES.map((s) => pipeMap.get(s) ?? 0));
@@ -51,7 +62,37 @@ export default async function CrmDashboard({ searchParams }: { searchParams: Pro
     const today = new Date().toISOString().slice(0, 10);
     body = (
       <>
-        <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <nav aria-label="Quick actions" className="no-print mt-6 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+          {[
+            ["+ New Invoice", "/admin/crm/invoices?new=1"],
+            ["+ New Quotation", "/admin/crm/quotations?new=1"],
+            ["+ New Lead", "/admin/crm/leads?new=1"],
+            ["+ New Customer", "/admin/crm/customers?new=1"],
+          ].map(([l, href]) => (
+            <Link key={href} href={href} className="btn btn-primary justify-center !py-3 text-center">{l}</Link>
+          ))}
+        </nav>
+        <section className="crm-card mt-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-extrabold text-(--crm-ink)">Total Hisab</h2>
+            <Link href="/admin/crm/reports" className="text-sm font-bold text-(--crm-accent)">Full report</Link>
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Stat label="Total billed" value={inr(totalBilled)} href="/admin/crm/invoices" />
+            <Stat tone="accent" label="Total collected" value={inr(totalCollected)} href="/admin/crm/payments" />
+            <Stat tone="warn" label="Balance due" value={inr(dueAmount)} href="/admin/crm/invoices" />
+            <Stat label="GST billed" value={inr(gstBilled)} href="/admin/crm/invoices" />
+            <Stat label="Billed this month" value={inr(monthBilled)} href="/admin/crm/invoices" />
+            <Stat tone="accent" label="Collected this month" value={inr(monthIncome)} href="/admin/crm/payments" />
+            <Stat label="Team paid (total)" value={inr(teamPaidTotal)} href="/admin/crm/team" />
+            <Stat label="Team paid this month" value={inr(teamPaidMonth)} href="/admin/crm/team" />
+            <Stat label="Total leads" value={String(totalLeads)} href="/admin/crm/leads" />
+            <Stat label="Customers" value={String(customers)} href="/admin/crm/customers" />
+            <Stat label="Active projects" value={String(activeProjects)} href="/admin/crm/projects" />
+            <Stat label="Quotation pending" value={inr(quotePending)} href="/admin/crm/quotations" />
+          </div>
+        </section>
+        <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Stat tone="dark" label="Follow-ups due" value={String(followToday + followOverdue)} href="/admin/crm/followups" />
           <Stat tone="warn" label="Payment due" value={inr(dueAmount)} href="/admin/crm/invoices" />
           <Stat label="New leads today" value={String(newLeadsToday)} href="/admin/crm/leads?status=new" />

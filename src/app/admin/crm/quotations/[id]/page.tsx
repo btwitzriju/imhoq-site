@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
 import { query } from "@/lib/db";
-import { QUOTE_STATUSES, dateStr, itemsToText, num, type Item } from "@/lib/crm";
+import { QUOTE_STATUSES, dateStr, num, type Item } from "@/lib/crm";
 import { saveQuotation, quotationToInvoice } from "@/lib/crm-actions";
 import { PrintButton } from "@/components/print-button";
 import { CrmDoc } from "@/components/crm-doc";
 import { CrmShell, Badge, Field, Options, inputCls } from "@/components/crm-ui";
+import { CrmItemEditor } from "@/components/crm-item-editor";
 export const dynamic = "force-dynamic";
 
 export default async function QuotationDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; err?: string }> }) {
@@ -57,12 +58,8 @@ export default async function QuotationDetail({ params, searchParams }: { params
           <Field label="Status"><select name="status" defaultValue={String(q.status)} className={inputCls}><Options values={QUOTE_STATUSES} current={String(q.status)} /></select></Field>
           <Field label="Issue date"><input name="issue_date" type="date" defaultValue={dateStr(q.issue_date)} className={inputCls} /></Field>
           <Field label="Valid until"><input name="valid_until" type="date" defaultValue={dateStr(q.valid_until)} className={inputCls} /></Field>
-          <Field label="Discount (₹)"><input name="discount" type="number" min="0" step="any" defaultValue={num(q.discount)} className={inputCls} /></Field>
-          <Field label="GST %"><input name="gst_percent" type="number" min="0" max="100" step="any" defaultValue={num(q.gst_percent)} className={inputCls} /></Field>
           <div className="md:col-span-3">
-            <Field label="Items — one per line: Service | description | quantity | rate">
-              <textarea name="items" rows={4} required defaultValue={itemsToText(items)} className={inputCls} />
-            </Field>
+            <CrmItemEditor initialItems={items} initialDiscount={num(q.discount)} initialGst={num(q.gst_percent)} />
           </div>
           <div className="md:col-span-3"><Field label="Terms"><textarea name="terms" rows={2} defaultValue={q.terms ? String(q.terms) : ""} className={inputCls} /></Field></div>
           <div><button className="btn btn-primary">Save quotation</button></div>

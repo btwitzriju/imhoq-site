@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 type Cust = { id: number; name: string; business_name: string | null; phone: string | null; email: string | null; city: string | null; billed: number; paid: number; user_id: number | null };
 
-export default async function Customers({ searchParams }: { searchParams: Promise<{ q?: string; saved?: string; err?: string }> }) {
+export default async function Customers({ searchParams }: { searchParams: Promise<{ q?: string; new?: string; saved?: string; err?: string }> }) {
   const sp = await searchParams;
   const q = (sp.q ?? "").trim().slice(0, 60);
   const like = `%${q}%`;
@@ -31,15 +31,15 @@ export default async function Customers({ searchParams }: { searchParams: Promis
         <input name="q" defaultValue={q} placeholder="Search name, business, phone, email" className="w-full max-w-md rounded-xl border border-(--crm-border) bg-(--crm-surface) px-4 py-2.5 text-(--crm-ink)" />
         <button className="btn">Search</button>
       </form>
-      <details className="mt-6 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5">
+      <details className="mt-6 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5" open={Boolean(sp.new)}>
         <summary className="cursor-pointer text-lg font-extrabold text-(--crm-ink)">Add a customer</summary>
         <form action={saveCustomer} className="mt-4 grid gap-4 md:grid-cols-3">
           <Field label="Name *"><input name="name" required className={inputCls} /></Field>
           <Field label="Business name"><input name="business_name" className={inputCls} /></Field>
-          <Field label="Phone / WhatsApp"><input name="phone" className={inputCls} /></Field>
+          <Field label="Phone / WhatsApp"><input name="phone" type="tel" inputMode="tel" placeholder="10-digit mobile number" className={inputCls} /></Field>
           <Field label="Email"><input name="email" type="email" className={inputCls} /></Field>
           <Field label="City"><input name="city" className={inputCls} /></Field>
-          <Field label="GST number"><input name="gst_number" className={inputCls} /></Field>
+          <Field label="GST number (if customer has one)"><input name="gst_number" placeholder="Shown on their invoice" className={inputCls} /></Field>
           <Field label="Address"><textarea name="address" rows={2} className={inputCls} /></Field>
           <Field label="Website"><input name="website" className={inputCls} /></Field>
           <Field label="Facebook page"><input name="facebook_page" className={inputCls} /></Field>

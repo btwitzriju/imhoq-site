@@ -4,9 +4,10 @@ import { QUOTE_STATUSES, inr, dateStr } from "@/lib/crm";
 import { saveQuotation, deleteQuotation } from "@/lib/crm-actions";
 import { ConfirmButton } from "@/components/confirm-button";
 import { CrmShell, Badge, Field, Options, Table, td, tr, inputCls, smallBtn } from "@/components/crm-ui";
+import { CrmItemEditor } from "@/components/crm-item-editor";
 export const dynamic = "force-dynamic";
 
-export default async function Quotations({ searchParams }: { searchParams: Promise<{ customer?: string; saved?: string; err?: string }> }) {
+export default async function Quotations({ searchParams }: { searchParams: Promise<{ customer?: string; new?: string; saved?: string; err?: string }> }) {
   const sp = await searchParams;
   const rows = await query<{ id: number; quote_no: string; total: number; status: string; issue_date: string; valid_until: string | null; who: string | null }>(
     `SELECT q.id, q.quote_no, q.total, q.status, q.issue_date, q.valid_until, COALESCE(c.name, l.name) AS who
@@ -20,7 +21,7 @@ export default async function Quotations({ searchParams }: { searchParams: Promi
   const today = new Date().toISOString().slice(0, 10);
   return (
     <CrmShell title="Quotations" subtitle="Price quotes you send to leads and customers" saved={sp.saved} err={sp.err}>
-      <details className="mt-6 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5" open={Boolean(sp.customer)}>
+      <details className="mt-6 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5" open={Boolean(sp.customer || sp.new)}>
         <summary className="cursor-pointer text-lg font-extrabold text-(--crm-ink)">New quotation</summary>
         <form action={saveQuotation} className="mt-4 grid gap-4 md:grid-cols-3">
           <Field label="Customer">
@@ -38,13 +39,7 @@ export default async function Quotations({ searchParams }: { searchParams: Promi
           <Field label="Status"><select name="status" defaultValue="draft" className={inputCls}><Options values={QUOTE_STATUSES} current="draft" /></select></Field>
           <Field label="Issue date"><input name="issue_date" type="date" defaultValue={today} className={inputCls} /></Field>
           <Field label="Valid until"><input name="valid_until" type="date" className={inputCls} /></Field>
-          <Field label="Discount (₹)"><input name="discount" type="number" min="0" step="any" defaultValue="0" className={inputCls} /></Field>
-          <Field label="GST % (0 if none)"><input name="gst_percent" type="number" min="0" max="100" step="any" defaultValue="0" className={inputCls} /></Field>
-          <div className="md:col-span-3">
-            <Field label="Items — one per line: Service | description | quantity | rate">
-              <textarea name="items" rows={4} required placeholder={"Website design | 5 pages, mobile friendly | 1 | 15000\nMonthly marketing | Facebook page + ads | 1 | 8000"} className={inputCls} />
-            </Field>
-          </div>
+          <div className="md:col-span-3"><CrmItemEditor initialGst={18} /></div>
           <div className="md:col-span-3"><Field label="Terms"><textarea name="terms" rows={2} className={inputCls} /></Field></div>
           <div><button className="btn btn-primary">Create quotation</button></div>
         </form>
@@ -64,7 +59,7 @@ export default async function Quotations({ searchParams }: { searchParams: Promi
           </tr>
         ))}
       </Table>
-      {!rows.length && <p className="mt-3">No quotations yet.</p>}
+      {!rows.length && <p className="mt-3 text-(--crm-dim)">No quotations yet. Open “New quotation” above, pick a customer or lead, add items and rates — then print or convert it to an invoice.</p>}
     </CrmShell>
   );
 }

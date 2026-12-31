@@ -120,7 +120,7 @@ export default async function Followups({ searchParams }: { searchParams: Promis
           </div>
         );
       })}
-      {!rows.length && !leadReminders.length && <p className="mt-6">No follow-ups yet.</p>}
+      {!rows.length && !leadReminders.length && <p className="mt-6 text-(--crm-dim)">No follow-ups yet. Add one above for a lead or customer, and it will appear here and on the dashboard on its due date.</p>}
     </CrmShell>
   );
 }

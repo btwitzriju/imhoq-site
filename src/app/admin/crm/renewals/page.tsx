@@ -68,7 +68,7 @@ export default async function Renewals({ searchParams }: { searchParams: Promise
           );
         })}
       </Table>
-      {!rows.length && <p className="mt-3">No renewals yet.</p>}
+      {!rows.length && <p className="mt-3 text-(--crm-dim)">No renewals yet. Add domain, hosting or monthly-service renewals above so expiry reminders show on the dashboard.</p>}
     </CrmShell>
   );
 }

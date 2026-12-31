@@ -80,7 +80,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ s
           );
         })}
       </Table>
-      {!members.length && <p className="mt-3">No team members yet.</p>}
+      {!members.length && <p className="mt-3 text-(--crm-dim)">No team members yet. Add members above to assign leads, projects and tasks to them.</p>}
 
       <h2 className="mt-12 text-xl font-extrabold text-(--crm-ink)">Team tasks</h2>
       <details className="mt-4 rounded-2xl border border-(--crm-border) bg-(--crm-surface) p-5">
@@ -143,7 +143,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ s
           </tr>
         ))}
       </Table>
-      {!tasks.length && <p className="mt-3">No tasks yet.</p>}
+      {!tasks.length && <p className="mt-3 text-(--crm-dim)">No tasks yet. Add a task above and assign it to a team member.</p>}
     </CrmShell>
   );
 }

@@ -65,7 +65,7 @@ export default async function Projects({ searchParams }: { searchParams: Promise
           </tr>
         ))}
       </Table>
-      {!rows.length && <p className="mt-3">No projects yet.</p>}
+      {!rows.length && <p className="mt-3 text-(--crm-dim)">No projects yet. Open “New project” above and link it to a customer to track the work.</p>}
     </CrmShell>
   );
 }

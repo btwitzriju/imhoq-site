@@ -91,7 +91,7 @@ export function Options({ values, current }: { values: readonly string[]; curren
 export function Table({ head, children }: { head: string[]; children: ReactNode }) {
   return (
     <div className="mt-2 overflow-x-auto">
-      <table className="crm-rows w-full min-w-[720px] text-left text-sm">
+      <table className="crm-rows w-full min-w-[560px] text-left text-sm md:min-w-[720px]">
         <thead>
           <tr>{head.map((h) => <th key={h}>{h}</th>)}</tr>
         </thead>

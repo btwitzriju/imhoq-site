@@ -78,3 +78,9 @@ a:focus-visible, summary:focus-visible { outline: 3px solid var(--color-ember); 
  .crm-rows tbody td{background:var(--crm-surface)}
 }
 @media print{.crm-sidebar,.crm-bottomnav{display:none!important}.crm-scope{background:#fff}.crm-main{margin:0!important;padding:0!important}}
+
+/* CRM invoice/quotation document: A4 portrait print with brand colours. */
+.crm-doc{page:crm-doc;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.crm-doc *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+@page crm-doc{size:A4 portrait;margin:10mm}
+@media print{.crm-doc{border:0!important;box-shadow:none!important;margin:0!important;max-width:none!important;border-radius:0!important}}
