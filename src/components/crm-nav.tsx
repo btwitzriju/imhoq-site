@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { logout } from "@/lib/actions";
 
 // Lucide-style inline icons (stroke, 24 viewBox) — no extra dependency.
 const paths: Record<string, string> = {
@@ -20,6 +21,7 @@ const paths: Record<string, string> = {
   settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1z",
   more: "M4 6h16M4 12h16M4 18h16",
   plus: "M12 5v14M5 12h14",
+  logout: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
 };
 
 function Icon({ name, size = 20 }: { name: string; size?: number }) {
@@ -90,6 +92,11 @@ export function CrmNav({ followDue = 0, teamOverdue = 0, isAdmin = true, permiss
             </Link>
           )}
           {isAdmin && <Link href="/admin" className="mt-3 block text-center text-xs font-semibold text-white/50 hover:text-white">← Website admin</Link>}
+          <form action={logout} className="mt-3">
+            <button className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/25 px-4 py-2.5 text-sm font-bold text-white hover:bg-white/10">
+              <Icon name="logout" size={18} /> Log out
+            </button>
+          </form>
         </div>
       </aside>
 
@@ -114,6 +121,11 @@ export function CrmNav({ followDue = 0, teamOverdue = 0, isAdmin = true, permiss
                 <Icon name="dashboard" size={22} /> Admin
               </Link>
             )}
+            <form action={logout}>
+              <button className="flex w-full flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-[11px] font-semibold text-(--crm-danger)">
+                <Icon name="logout" size={22} /> Log out
+              </button>
+            </form>
           </div>
         )}
         <div className="grid grid-cols-5">
