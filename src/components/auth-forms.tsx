@@ -11,10 +11,11 @@ function Msg({ s }: { s: FormState }) {
   return s ? <p role="status" className={s.ok ? "text-green-700" : "text-red-700"}>{s.message}</p> : null;
 }
 
-export function LoginForm({ reset, role = "student" }: { reset?: boolean; role?: "student" | "client" }) {
+export function LoginForm({ reset, role = "student", next }: { reset?: boolean; role?: "student" | "client"; next?: string }) {
   const [s, a, pending] = useActionState<FormState, FormData>(login, null);
   return (
     <form action={a} className="mt-8 grid gap-4">
+      {next && <input type="hidden" name="next" value={next} />}
       {reset && <p className="text-green-700">Password changed. Please log in.</p>}
       <Field label="Email"><input name="email" type="email" required autoComplete="email" className={input} /></Field>
       <Field label="Password"><input name="password" type="password" required autoComplete="current-password" className={input} /></Field>
