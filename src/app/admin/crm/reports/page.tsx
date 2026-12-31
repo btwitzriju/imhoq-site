@@ -1,9 +1,11 @@
 import { query } from "@/lib/db";
+import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
 import { inr, num, label } from "@/lib/crm";
 import { CrmShell, Stat, Table, td, tr } from "@/components/crm-ui";
 export const dynamic = "force-dynamic";
 
 export default async function Reports() {
+  await requireCrm('reports');
   const [leadTotal, leadWon, leadLost, dueTotal, billedTotal, paidTotal, customers, students] = await Promise.all([
     query<{ v: number }>("SELECT COUNT(*) AS v FROM leads"),
     query<{ v: number }>("SELECT COUNT(*) AS v FROM leads WHERE status = 'won'"),

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
 import { query } from "@/lib/db";
 import { PAY_METHODS, inr, num, dateStr, invoiceState, waChat, label, type Item } from "@/lib/crm";
 import { saveInvoice, addPayment, deletePayment, copyInvoice } from "@/lib/crm-actions";
@@ -10,6 +11,7 @@ import { CrmItemEditor } from "@/components/crm-item-editor";
 export const dynamic = "force-dynamic";
 
 export default async function InvoiceDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; err?: string }> }) {
+  const access = await requireCrm('invoices');
   const { id } = await params;
   const sp = await searchParams;
   const iid = Number(id);
@@ -58,10 +60,10 @@ export default async function InvoiceDetail({ params, searchParams }: { params: 
                 <td className={td}>{dateStr(p.paid_on)}</td><td className={td}>{inr(p.amount)}</td>
                 <td className={td}>{label(p.method)}</td><td className={td}>{p.transaction_id ?? ""}</td><td className={td}>{p.notes ?? ""}</td>
                 <td className={td}>
-                  <form action={deletePayment}>
+                  {access.isAdmin && (<form action={deletePayment}>
                     <input type="hidden" name="id" value={p.id} /><input type="hidden" name="invoice_id" value={iid} />
                     <ConfirmButton message="Delete this payment entry?" className="text-xs underline">Delete</ConfirmButton>
-                  </form>
+                  </form>)}
                 </td>
               </tr>
             ))}

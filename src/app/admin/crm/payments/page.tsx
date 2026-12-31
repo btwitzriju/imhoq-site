@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
 import { query } from "@/lib/db";
 import { inr, num, dateStr, label } from "@/lib/crm";
 import { CrmShell, Stat, Table, td, tr } from "@/components/crm-ui";
 export const dynamic = "force-dynamic";
 
 export default async function Payments() {
+  await requireCrm('invoices');
   const rows = await query<{ id: number; amount: number; paid_on: string; method: string; transaction_id: string | null; invoice_id: number; invoice_no: string; customer: string }>(
     `SELECT p.id, p.amount, p.paid_on, p.method, p.transaction_id, p.invoice_id, i.invoice_no, c.name AS customer
      FROM crm_payments p

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAdmin } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import { query } from "@/lib/db";
 import { EntityForm } from "@/components/entity-form";
@@ -11,6 +12,7 @@ const h2 = "mt-12 border-b border-line pb-1 font-display text-2xl font-bold text
 const ist = (d: unknown) => new Date(d as string).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 
 export default async function AdminCourse({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; err?: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const q = await searchParams;
   const flash = (<>

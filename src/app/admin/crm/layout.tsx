@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { requireAdmin } from "@/lib/auth";
+import { requireCrm } from "@/lib/crm-access";
 import { query } from "@/lib/db";
 import { num } from "@/lib/crm";
 import { CrmNav } from "@/components/crm-nav";
@@ -39,11 +39,11 @@ async function badgeCounts() {
 }
 
 export default async function CrmLayout({ children }: { children: React.ReactNode }) {
-  await requireAdmin();
+  const access = await requireCrm();
   const { followDue, teamOverdue } = await badgeCounts();
   return (
     <div className="crm-scope flex">
-      <CrmNav followDue={followDue} teamOverdue={teamOverdue} />
+      <CrmNav followDue={access.can("followups") || access.can("leads") ? followDue : 0} teamOverdue={access.isAdmin ? teamOverdue : 0} isAdmin={access.isAdmin} permissions={access.permissions} />
       <main className="crm-main mx-auto w-full max-w-[1400px] flex-1 px-4 pb-28 pt-6 md:px-8 md:pb-10 md:pt-8">
         {children}
       </main>

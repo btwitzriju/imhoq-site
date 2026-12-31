@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAdmin } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import { query } from "@/lib/db";
 import { ENTITIES, publishedCol } from "@/lib/entities";
@@ -7,6 +8,7 @@ import { ConfirmButton } from "@/components/confirm-button";
 export const dynamic = "force-dynamic";
 
 export default async function EntityList({ params, searchParams }: { params: Promise<{ entity: string }>; searchParams: Promise<{ saved?: string; deleted?: string }> }) {
+  await requireAdmin();
   const { entity } = await params;
   const q = await searchParams;
   const ent = ENTITIES[entity];

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
 import { query } from "@/lib/db";
 import { inr, num, dateStr, invoiceState } from "@/lib/crm";
 import { saveInvoice, deleteInvoice } from "@/lib/crm-actions";
@@ -8,6 +9,7 @@ import { CrmItemEditor } from "@/components/crm-item-editor";
 export const dynamic = "force-dynamic";
 
 export default async function Invoices({ searchParams }: { searchParams: Promise<{ customer?: string; new?: string; saved?: string; err?: string }> }) {
+  const access = await requireCrm('invoices');
   const sp = await searchParams;
   const rows = await query<{ id: number; invoice_no: string; total: number; paid: number; due_date: string; issue_date: string; status: string; is_recurring: number; customer: string }>(
     `SELECT i.id, i.invoice_no, i.total, i.due_date, i.issue_date, i.status, i.is_recurring, c.name AS customer,
@@ -74,7 +76,7 @@ export default async function Invoices({ searchParams }: { searchParams: Promise
             <td className={td}>
               <div className="flex flex-wrap gap-1">
                 <Link href={`/admin/crm/invoices/${i.id}`} className={smallBtn}>Open</Link>
-                <form action={deleteInvoice}><input type="hidden" name="id" value={i.id} /><ConfirmButton message="Delete this invoice and its payments?" className="text-xs underline">Delete</ConfirmButton></form>
+                {access.isAdmin && (<form action={deleteInvoice}><input type="hidden" name="id" value={i.id} /><ConfirmButton message="Delete this invoice and its payments?" className="text-xs underline">Delete</ConfirmButton></form>)}
               </div>
             </td>
           </tr>

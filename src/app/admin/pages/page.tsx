@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { PAGE_SLUGS } from "@/lib/pages";
 export const dynamic = "force-dynamic";
 
 export default async function Pages() {
+  await requireAdmin();
   const rows = await query<{ slug: string }>("SELECT slug FROM policy_pages");
   const edited = new Set(rows.map((r) => r.slug));
   return (

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAdmin } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import { query } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
@@ -7,6 +8,7 @@ export const dynamic = "force-dynamic";
 
 const input = "mt-1 rounded-lg border border-line bg-white px-3 py-2 text-ink";
 export default async function Student({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const q = await searchParams;
   const uid = Number(id) || 0;

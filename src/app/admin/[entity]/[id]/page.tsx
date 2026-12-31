@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAdmin } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import { query } from "@/lib/db";
 import { ENTITIES } from "@/lib/entities";
@@ -6,6 +7,7 @@ import { EntityForm } from "@/components/entity-form";
 export const dynamic = "force-dynamic";
 
 export default async function EntityEdit({ params, searchParams }: { params: Promise<{ entity: string; id: string }>; searchParams: Promise<{ err?: string }> }) {
+  await requireAdmin();
   const { entity, id } = await params;
   const q = await searchParams;
   const ent = ENTITIES[entity];

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
 import { query } from "@/lib/db";
 import { QUOTE_STATUSES, inr, dateStr } from "@/lib/crm";
 import { saveQuotation, deleteQuotation } from "@/lib/crm-actions";
@@ -8,6 +9,7 @@ import { CrmItemEditor } from "@/components/crm-item-editor";
 export const dynamic = "force-dynamic";
 
 export default async function Quotations({ searchParams }: { searchParams: Promise<{ customer?: string; new?: string; saved?: string; err?: string }> }) {
+  const access = await requireCrm('quotations');
   const sp = await searchParams;
   const rows = await query<{ id: number; quote_no: string; total: number; status: string; issue_date: string; valid_until: string | null; who: string | null }>(
     `SELECT q.id, q.quote_no, q.total, q.status, q.issue_date, q.valid_until, COALESCE(c.name, l.name) AS who
@@ -53,7 +55,7 @@ export default async function Quotations({ searchParams }: { searchParams: Promi
             <td className={td}>
               <div className="flex flex-wrap gap-1">
                 <Link href={`/admin/crm/quotations/${q.id}`} className={smallBtn}>Open</Link>
-                <form action={deleteQuotation}><input type="hidden" name="id" value={q.id} /><ConfirmButton message="Delete this quotation?" className="text-xs underline">Delete</ConfirmButton></form>
+                {access.isAdmin && (<form action={deleteQuotation}><input type="hidden" name="id" value={q.id} /><ConfirmButton message="Delete this quotation?" className="text-xs underline">Delete</ConfirmButton></form>)}
               </div>
             </td>
           </tr>

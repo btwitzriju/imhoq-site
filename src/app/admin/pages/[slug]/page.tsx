@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAdmin } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import { PAGE_SLUGS, defaultBody, defaultTitle, getPageOverride } from "@/lib/pages";
 import { savePage, resetPage } from "@/lib/admin-pages";
@@ -7,6 +8,7 @@ export const dynamic = "force-dynamic";
 
 const input = "mt-1 w-full rounded-lg border border-line bg-white px-4 py-2.5 text-ink";
 export default async function EditPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ saved?: string; err?: string }> }) {
+  await requireAdmin();
   const { slug } = await params;
   const q = await searchParams;
   if (!PAGE_SLUGS.some(([s]) => s === slug)) notFound();

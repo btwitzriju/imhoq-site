@@ -73,7 +73,7 @@ export async function login(_p: FormState, fd: FormData): Promise<FormState> {
     if (u && (await checkPassword(password, u.password_hash))) {
       await createSession(u.id);
       ok = true;
-      target = u.role === "admin" ? "/admin" : u.role === "client" ? "/client" : "/dreamcatcher/account";
+      target = u.role === "admin" ? "/admin" : u.role === "team" ? "/admin/crm" : u.role === "client" ? "/client" : "/dreamcatcher/account";
     }
   } catch (e) {
     console.error(e);

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
 import { query } from "@/lib/db";
 import { LEAD_STATUSES, LEAD_SOURCES, SERVICES, inr, dateStr, waChat } from "@/lib/crm";
 import { saveLead, deleteLeadCrm, convertLead, importLeadsCsv, updateLeadStatus } from "@/lib/crm-actions";
@@ -20,6 +21,7 @@ type Lead = {
 };
 
 export default async function Leads({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; edit?: string; new?: string; saved?: string; err?: string; msg?: string; updated?: string }> }) {
+  const access = await requireCrm('leads');
   const sp = await searchParams;
   const status = sp.status ?? "";
   const q = (sp.q ?? "").trim().slice(0, 60);
@@ -137,7 +139,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
                   {l.customer_id
                     ? <Link href={`/admin/crm/customers/${l.customer_id}`} className={smallBtn}>Customer</Link>
                     : <form action={convertLead}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="return_q" value={q} /><input type="hidden" name="return_status" value={status} /><button className={smallBtn}>Make customer</button></form>}
-                  <form action={deleteLeadCrm}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="return_q" value={q} /><input type="hidden" name="return_status" value={status} /><ConfirmButton message="Delete this lead?" className="text-xs underline">Delete</ConfirmButton></form>
+                  {access.isAdmin && (<form action={deleteLeadCrm}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="return_q" value={q} /><input type="hidden" name="return_status" value={status} /><ConfirmButton message="Delete this lead?" className="text-xs underline">Delete</ConfirmButton></form>)}
                 </div>
               </td>
             </tr>

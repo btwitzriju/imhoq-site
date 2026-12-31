@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
 import { notFound } from "next/navigation";
 import { query } from "@/lib/db";
 import { inr, num, dateStr, invoiceState, waChat } from "@/lib/crm";
@@ -7,6 +8,7 @@ import { CrmShell, Badge, Field, Table, td, tr, inputCls, smallBtn, Stat, waBtn 
 export const dynamic = "force-dynamic";
 
 export default async function CustomerDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; err?: string }> }) {
+  await requireCrm('customers');
   const { id } = await params;
   const sp = await searchParams;
   const cid = Number(id);

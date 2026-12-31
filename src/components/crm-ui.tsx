@@ -14,12 +14,15 @@ export const pillCls = (active: boolean) =>
 
 // Page header inside the CRM shell (sidebar / bottom nav live in admin/crm/layout.tsx).
 export function CrmShell({
-  title, subtitle, children, saved, err,
-}: { title: string; subtitle?: string; children: ReactNode; saved?: string; err?: string }) {
+  title, subtitle, children, saved, err, msg,
+}: { title: string; subtitle?: string; children: ReactNode; saved?: string; err?: string; msg?: string }) {
   return (
     <div>
       <h1 className="text-2xl font-extrabold tracking-tight text-(--crm-ink) md:text-3xl">{title}</h1>
       {subtitle && <p className="mt-1 text-sm text-(--crm-dim)">{subtitle}</p>}
+      {msg && (
+        <p role="status" className="no-print mt-4 rounded-xl bg-(--crm-soft) px-4 py-2.5 text-sm font-bold text-(--crm-accent)">{msg}</p>
+      )}
       {saved && (
         <p role="status" className="no-print mt-4 rounded-xl bg-(--crm-soft) px-4 py-2.5 text-sm font-bold text-(--crm-accent)">Saved.</p>
       )}

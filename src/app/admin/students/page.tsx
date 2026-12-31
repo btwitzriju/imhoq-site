@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
 export const dynamic = "force-dynamic";
 
 type U = { id: number; email: string; full_name: string; phone: string | null; student_no: string | null; role: string; created_at: string };
 export default async function Students({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  await requireAdmin();
   const { q = "" } = await searchParams;
   const like = `%${q.trim().slice(0, 60)}%`;
   const rows = q.trim()

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAdmin } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import { query } from "@/lib/db";
 import { ConfirmButton } from "@/components/confirm-button";
@@ -23,6 +24,7 @@ function ProjectFields({ p, uid }: { p?: P; uid: number }) {
 }
 
 export default async function AdminClient({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; err?: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const q = await searchParams;
   const uid = Number(id) || 0;

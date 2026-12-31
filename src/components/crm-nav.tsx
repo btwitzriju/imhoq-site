@@ -30,27 +30,27 @@ function Icon({ name, size = 20 }: { name: string; size?: number }) {
   );
 }
 
-export type CrmTab = { label: string; href: string; icon: string; badge?: number };
+export type CrmTab = { label: string; href: string; icon: string; badge?: number; perm?: string; adminOnly?: boolean };
 export const CRM_TABS: CrmTab[] = [
   { label: "Dashboard", href: "/admin/crm", icon: "dashboard" },
-  { label: "Leads", href: "/admin/crm/leads", icon: "leads" },
-  { label: "Customers", href: "/admin/crm/customers", icon: "customers" },
-  { label: "Students", href: "/admin/students", icon: "students" },
-  { label: "Team", href: "/admin/crm/team", icon: "team" },
-  { label: "Quotations", href: "/admin/crm/quotations", icon: "quotations" },
-  { label: "Invoices", href: "/admin/crm/invoices", icon: "invoices" },
-  { label: "Payments", href: "/admin/crm/payments", icon: "payments" },
-  { label: "Projects", href: "/admin/crm/projects", icon: "projects" },
-  { label: "Renewals", href: "/admin/crm/renewals", icon: "renewals" },
-  { label: "Follow-ups", href: "/admin/crm/followups", icon: "followups" },
-  { label: "Reports", href: "/admin/crm/reports", icon: "reports" },
-  { label: "Settings", href: "/admin/crm/settings", icon: "settings" },
+  { label: "Leads", href: "/admin/crm/leads", icon: "leads", perm: "leads" },
+  { label: "Customers", href: "/admin/crm/customers", icon: "customers", perm: "customers" },
+  { label: "Students", href: "/admin/students", icon: "students", adminOnly: true },
+  { label: "Team", href: "/admin/crm/team", icon: "team", adminOnly: true },
+  { label: "Quotations", href: "/admin/crm/quotations", icon: "quotations", perm: "quotations" },
+  { label: "Invoices", href: "/admin/crm/invoices", icon: "invoices", perm: "invoices" },
+  { label: "Payments", href: "/admin/crm/payments", icon: "payments", perm: "invoices" },
+  { label: "Projects", href: "/admin/crm/projects", icon: "projects", perm: "projects" },
+  { label: "Renewals", href: "/admin/crm/renewals", icon: "renewals", perm: "renewals" },
+  { label: "Follow-ups", href: "/admin/crm/followups", icon: "followups", perm: "followups" },
+  { label: "Reports", href: "/admin/crm/reports", icon: "reports", perm: "reports" },
+  { label: "Settings", href: "/admin/crm/settings", icon: "settings", adminOnly: true },
 ];
 
-export function CrmNav({ followDue = 0, teamOverdue = 0 }: { followDue?: number; teamOverdue?: number }) {
+export function CrmNav({ followDue = 0, teamOverdue = 0, isAdmin = true, permissions = [] }: { followDue?: number; teamOverdue?: number; isAdmin?: boolean; permissions?: string[] }) {
   const pathname = usePathname() ?? "";
   const [moreOpen, setMoreOpen] = useState(false);
-  const tabs = CRM_TABS.map((t) => ({
+  const tabs = CRM_TABS.filter((t) => isAdmin || (!t.adminOnly && (!t.perm || permissions.includes(t.perm)))).map((t) => ({
     ...t,
     badge: t.label === "Follow-ups" ? followDue : t.label === "Team" ? teamOverdue : 0,
   }));
@@ -84,10 +84,12 @@ export function CrmNav({ followDue = 0, teamOverdue = 0 }: { followDue?: number;
           ))}
         </nav>
         <div className="p-4">
-          <Link href="/admin/crm/leads" className="flex items-center justify-center gap-2 rounded-xl bg-[#0066cc] px-4 py-3 text-sm font-extrabold text-white hover:bg-[#0052a3]">
-            <Icon name="plus" size={18} /> Add lead
-          </Link>
-          <Link href="/admin" className="mt-3 block text-center text-xs font-semibold text-white/50 hover:text-white">← Website admin</Link>
+          {(isAdmin || permissions.includes("leads")) && (
+            <Link href="/admin/crm/leads" className="flex items-center justify-center gap-2 rounded-xl bg-[#0066cc] px-4 py-3 text-sm font-extrabold text-white hover:bg-[#0052a3]">
+              <Icon name="plus" size={18} /> Add lead
+            </Link>
+          )}
+          {isAdmin && <Link href="/admin" className="mt-3 block text-center text-xs font-semibold text-white/50 hover:text-white">← Website admin</Link>}
         </div>
       </aside>
 
@@ -107,9 +109,11 @@ export function CrmNav({ followDue = 0, teamOverdue = 0 }: { followDue?: number;
                 {t.badge > 0 && <span className="absolute right-2 top-1 rounded-full bg-[#e11423] px-1.5 text-[10px] font-extrabold text-white">{t.badge}</span>}
               </Link>
             ))}
-            <Link href="/admin" className="flex flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-[11px] font-semibold text-(--crm-dim)">
-              <Icon name="dashboard" size={22} /> Admin
-            </Link>
+            {isAdmin && (
+              <Link href="/admin" className="flex flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-[11px] font-semibold text-(--crm-dim)">
+                <Icon name="dashboard" size={22} /> Admin
+              </Link>
+            )}
           </div>
         )}
         <div className="grid grid-cols-5">

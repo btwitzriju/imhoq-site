@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
 import { query } from "@/lib/db";
 import { inr, dateStr, waChat } from "@/lib/crm";
 import { saveRenewal, deleteRenewal } from "@/lib/crm-actions";
@@ -7,6 +8,7 @@ import { CrmShell, Badge, Field, Table, td, tr, inputCls, smallBtn, waBtn } from
 export const dynamic = "force-dynamic";
 
 export default async function Renewals({ searchParams }: { searchParams: Promise<{ edit?: string; saved?: string; err?: string }> }) {
+  const access = await requireCrm('renewals');
   const sp = await searchParams;
   const rows = await query<{ id: number; service_name: string; start_on: string | null; expiry_on: string; amount: number; status: string; notes: string | null; customer_id: number | null; customer: string | null; phone: string | null; days_left: number }>(
     `SELECT r.id, r.service_name, r.start_on, r.expiry_on, r.amount, r.status, r.notes, r.customer_id,
@@ -61,7 +63,7 @@ export default async function Renewals({ searchParams }: { searchParams: Promise
                 <div className="flex flex-wrap gap-1">
                   {wa && <a href={wa} target="_blank" rel="noreferrer" className={waBtn}>WhatsApp reminder</a>}
                   <Link href={`/admin/crm/renewals?edit=${r.id}`} className={smallBtn}>Edit</Link>
-                  <form action={deleteRenewal}><input type="hidden" name="id" value={r.id} /><ConfirmButton message="Delete this renewal?" className="text-xs underline">Delete</ConfirmButton></form>
+                  {access.isAdmin && (<form action={deleteRenewal}><input type="hidden" name="id" value={r.id} /><ConfirmButton message="Delete this renewal?" className="text-xs underline">Delete</ConfirmButton></form>)}
                 </div>
               </td>
             </tr>

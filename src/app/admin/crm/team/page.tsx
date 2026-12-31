@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireCrmAdmin, ensureTeamSchema, parsePermissions } from "@/lib/crm-access";
 import { query } from "@/lib/db";
 import { TEAM_ROLES, inr, num, dateStr, label } from "@/lib/crm";
 import { saveTeamMember, deleteTeamMember, saveTeamTask, deleteTeamTask, setTeamTaskStatus } from "@/lib/crm-actions";
@@ -6,10 +7,13 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { CrmShell, Badge, Field, Options, Table, td, tr, inputCls, smallBtn, Stat } from "@/components/crm-ui";
 export const dynamic = "force-dynamic";
 
-export default async function Team({ searchParams }: { searchParams: Promise<{ saved?: string; err?: string }> }) {
+export default async function Team({ searchParams }: { searchParams: Promise<{ saved?: string; err?: string; msg?: string }> }) {
+  await requireCrmAdmin();
   const sp = await searchParams;
-  const members = await query<{ id: number; name: string; role: string; phone: string | null; pay_type: string; pay_amount: number; status: string; open_tasks: number; paid_month: number }>(
+  const schema = await ensureTeamSchema();
+  const members = await query<{ id: number; name: string; role: string; phone: string | null; pay_type: string; pay_amount: number; status: string; open_tasks: number; paid_month: number; login_email: string | null; permissions: string | null }>(
     `SELECT m.id, m.name, m.role, m.phone, m.pay_type, m.pay_amount, m.status,
+       ${schema.ok ? "(SELECT email FROM users WHERE id = m.user_id) AS login_email, m.permissions," : "NULL AS login_email, NULL AS permissions,"}
        (SELECT COUNT(*) FROM crm_team_tasks t WHERE t.assigned_to = m.id AND t.status IN ('todo','in_progress','blocked')) AS open_tasks,
        COALESCE((SELECT SUM(amount) FROM crm_team_payments p WHERE p.member_id = m.id AND YEAR(p.paid_on) = YEAR(CURDATE()) AND MONTH(p.paid_on) = MONTH(CURDATE())),0) AS paid_month
      FROM crm_team_members m ORDER BY m.status = 'inactive', m.name`
@@ -27,8 +31,9 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ s
   const today = new Date().toISOString().slice(0, 10);
   const open = tasks.filter((t) => t.status !== "done");
   return (
-    <CrmShell title="Team" subtitle="People who work with you — tasks and salary" saved={sp.saved} err={sp.err}>
-      <p className="mt-2">People who work with you. You manage everything here; team members do not log in yet.</p>
+    <CrmShell title="Team" subtitle="People who work with you — tasks, salary and logins" saved={sp.saved} err={sp.err} msg={sp.msg}>
+      <p className="mt-2">Prottek member-ke alada login ID dite paro — Open kore "CRM login" section theke. Tara sudhu tick deoya section gulo-i dekhbe; Settings, Team/salary ar taka-r total hisab tader kache thakbe na.</p>
+      {!schema.ok && <p role="alert" className="mt-3 rounded-xl bg-(--crm-dangerbg) px-4 py-2.5 text-sm font-bold text-(--crm-danger)">Login system setup holo na: {schema.error}. Database user-er ALTER permission na thakle phpMyAdmin-e users role enum-e &apos;team&apos; ar crm_team_members-e user_id/permissions column add korte hobe.</p>}
       <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3">
         <Stat label="Team members" value={String(members.filter((m) => m.status === "active").length)} />
         <Stat label="Open tasks" value={String(open.length)} />
@@ -64,7 +69,8 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ s
           const pending = m.pay_type === "monthly" ? Math.max(0, num(m.pay_amount) - num(m.paid_month)) : 0;
           return (
             <tr key={m.id} className={tr}>
-              <td className={td}><strong className="text-(--crm-ink)">{m.name}</strong>{m.phone && <><br /><span className="text-xs">{m.phone}</span></>}{m.status === "inactive" && <><br /><Badge value="inactive" /></>}</td>
+              <td className={td}><strong className="text-(--crm-ink)">{m.name}</strong>{m.phone && <><br /><span className="text-xs">{m.phone}</span></>}{m.status === "inactive" && <><br /><Badge value="inactive" /></>}
+                <br /><span className="text-xs">{m.login_email ? `Login: ${m.login_email} · ${parsePermissions(m.permissions).join(", ") || "no section"}` : "Login nei — Open kore banao"}</span></td>
               <td className={td}>{m.role}</td>
               <td className={td}>{inr(m.pay_amount)} {m.pay_type === "monthly" ? "/ month" : "/ project"}</td>
               <td className={td}>{inr(m.paid_month)}</td>

@@ -2,7 +2,8 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { query, run } from "./db";
-import { requireAdmin } from "./auth";
+import { requireAdmin, hashPassword } from "./auth";
+import { requireCrm, ensureTeamSchema, parsePermissions, CRM_PERMISSIONS } from "./crm-access";
 import { LEAD_STATUSES, QUOTE_STATUSES, PROJECT_STATUSES, PAY_METHODS, FOLLOWUP_TYPES, parseItems, totals, num } from "./crm";
 
 const t = (fd: FormData, k: string, max = 200) => String(fd.get(k) ?? "").replace(/\r/g, "").trim().slice(0, max);
@@ -18,7 +19,7 @@ const err = (path: string, m: string): never => back(path, `err=${encodeURICompo
 
 // ---------------- leads ----------------
 export async function saveLead(fd: FormData) {
-  await requireAdmin();
+  await requireCrm('leads');
   const lid = id(fd);
   const name = t(fd, "name", 120);
   if (name.length < 2) err("/admin/crm/leads", "Lead needs a name.");
@@ -47,7 +48,7 @@ export async function saveLead(fd: FormData) {
 }
 // Quick status + "ki boleche" note update from the leads list row.
 export async function updateLeadStatus(fd: FormData) {
-  await requireAdmin();
+  await requireCrm('leads');
   const lid = id(fd);
   const status = t(fd, "status", 20);
   const said = t(fd, "said", 500);
@@ -76,7 +77,7 @@ export async function deleteLeadCrm(fd: FormData) {
   back("/admin/crm/leads");
 }
 export async function convertLead(fd: FormData) {
-  await requireAdmin();
+  await requireCrm('leads'); await requireCrm('customers');
   const lid = id(fd);
   const lead = (await query<{ name: string; email: string | null; phone: string | null; business_name: string | null; customer_id: number | null }>(
     "SELECT name, email, phone, business_name, customer_id FROM leads WHERE id = ?", [lid]))[0];
@@ -129,7 +130,7 @@ function istDatePlus(days: number): string {
 }
 
 export async function importLeadsCsv(fd: FormData) {
-  await requireAdmin();
+  await requireCrm('leads');
   const file = fd.get("csv");
   if (!(file instanceof File) || file.size === 0) err("/admin/crm/leads", "Choose a CSV file to import.");
   if ((file as File).size > 2 * 1024 * 1024) err("/admin/crm/leads", "CSV file is too large (max 2 MB).");
@@ -198,7 +199,7 @@ export async function importLeadsCsv(fd: FormData) {
 
 // ---------------- customers ----------------
 export async function saveCustomer(fd: FormData) {
-  await requireAdmin();
+  await requireCrm('customers');
   const cid = id(fd);
   const name = t(fd, "name", 120);
   if (name.length < 2) err("/admin/crm/customers", "Customer needs a name.");
@@ -229,7 +230,7 @@ async function nextNo(table: "crm_quotations" | "crm_invoices", col: "quote_no" 
 }
 
 export async function saveQuotation(fd: FormData) {
-  await requireAdmin();
+  await requireCrm('quotations');
   const qid = id(fd);
   const items = parseItems(t(fd, "items", 8000));
   if (!items.length) err("/admin/crm/quotations", "Add at least one item line.");
@@ -264,7 +265,7 @@ export async function deleteQuotation(fd: FormData) {
   back("/admin/crm/quotations");
 }
 export async function quotationToInvoice(fd: FormData) {
-  await requireAdmin();
+  await requireCrm('quotations'); await requireCrm('invoices');
   const qid = id(fd);
   const q = (await query<Record<string, unknown>>("SELECT * FROM crm_quotations WHERE id = ?", [qid]))[0];
   if (!q) err("/admin/crm/quotations", "Quotation not found.");
@@ -295,7 +296,7 @@ export async function quotationToInvoice(fd: FormData) {
 }
 
 export async function saveInvoice(fd: FormData) {
-  await requireAdmin();
+  await requireCrm('invoices');
   const iid = id(fd);
   const customerId = id(fd, "customer_id");
   if (!customerId) err("/admin/crm/invoices", "Choose a customer.");
@@ -332,7 +333,7 @@ export async function deleteInvoice(fd: FormData) {
 }
 // Copy a (monthly) invoice to a new invoice with today's date.
 export async function copyInvoice(fd: FormData) {
-  await requireAdmin();
+  await requireCrm('invoices');
   const iid = id(fd);
   const inv = (await query<Record<string, unknown>>("SELECT * FROM crm_invoices WHERE id = ?", [iid]))[0];
   if (!inv) err("/admin/crm/invoices", "Invoice not found.");
@@ -351,7 +352,7 @@ export async function copyInvoice(fd: FormData) {
 
 // ---------------- payments ----------------
 export async function addPayment(fd: FormData) {
-  await requireAdmin();
+  await requireCrm('invoices');
   const iid = id(fd, "invoice_id");
   const amount = money(fd, "amount");
   const inv = (await query<{ customer_id: number }>("SELECT customer_id FROM crm_invoices WHERE id = ?", [iid]))[0];
@@ -372,7 +373,7 @@ export async function deletePayment(fd: FormData) {
 
 // ---------------- projects ----------------
 export async function saveProjectCrm(fd: FormData) {
-  await requireAdmin();
+  await requireCrm('projects');
   const pid = id(fd);
   const name = t(fd, "name", 160);
   if (!name) err("/admin/crm/projects", "Project needs a name.");
@@ -395,7 +396,7 @@ export async function deleteProjectCrm(fd: FormData) {
   back("/admin/crm/projects");
 }
 export async function addProjectTask(fd: FormData) {
-  await requireAdmin();
+  await requireCrm('projects');
   const pid = id(fd, "project_id");
   const title = t(fd, "title", 200);
   if (!pid || !title) err("/admin/crm/projects", "Write the checklist item.");
@@ -403,7 +404,7 @@ export async function addProjectTask(fd: FormData) {
   back(`/admin/crm/projects/${pid}`);
 }
 export async function toggleProjectTask(fd: FormData) {
-  await requireAdmin();
+  await requireCrm('projects');
   const pid = id(fd, "project_id");
   await run("UPDATE crm_project_tasks SET is_done = 1 - is_done WHERE id = ? AND project_id = ?", [id(fd), pid]);
   back(`/admin/crm/projects/${pid}`);
@@ -417,7 +418,7 @@ export async function deleteProjectTask(fd: FormData) {
 
 // ---------------- renewals ----------------
 export async function saveRenewal(fd: FormData) {
-  await requireAdmin();
+  await requireCrm('renewals');
   const rid = id(fd);
   const service = t(fd, "service_name", 160);
   const expiry = date(fd, "expiry_on");
@@ -439,7 +440,7 @@ export async function deleteRenewal(fd: FormData) {
 
 // ---------------- follow-ups ----------------
 export async function saveFollowup(fd: FormData) {
-  await requireAdmin();
+  await requireCrm('followups');
   const fid = id(fd);
   const due = date(fd, "due_on");
   if (!due) err("/admin/crm/followups", "Pick a follow-up date.");
@@ -455,7 +456,7 @@ export async function saveFollowup(fd: FormData) {
   back("/admin/crm/followups");
 }
 export async function doneFollowup(fd: FormData) {
-  await requireAdmin();
+  await requireCrm('followups');
   await run("UPDATE crm_followups SET status = 'done', result_note = ? WHERE id = ?", [t(fd, "result_note", 2000) || null, id(fd)]);
   back("/admin/crm/followups");
 }
@@ -551,4 +552,54 @@ export async function saveCrmSettings(fd: FormData) {
     );
   }
   back("/admin/crm/settings");
+}
+
+// ---------------- team login (admin only) ----------------
+// Creates/links a users row (role='team') for a team member, sets permissions,
+// optionally resets the password. Password is never shown after save.
+export async function saveTeamLogin(fd: FormData) {
+  await requireAdmin();
+  const mid = id(fd, "member_id");
+  if (!mid) err("/admin/crm/team", "Team member not found.");
+  const schema = await ensureTeamSchema();
+  if (!schema.ok) err(`/admin/crm/team/${mid}`, `Login system setup failed: ${schema.error ?? "database cannot be updated"}. Ask your developer to run the ALTER TABLE statements.`);
+  const member = (await query<{ id: number; name: string; phone: string | null; user_id: number | null }>(
+    "SELECT id, name, phone, user_id FROM crm_team_members WHERE id = ?", [mid]))[0];
+  if (!member) err("/admin/crm/team", "Team member not found.");
+  const email = t(fd, "login_email", 190).toLowerCase();
+  const password = String(fd.get("login_password") ?? "");
+  const perms = parsePermissions(fd.getAll("perm").join(","));
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) err(`/admin/crm/team/${mid}`, "Enter a valid login email.");
+  if (!member.user_id && password.length < 8) err(`/admin/crm/team/${mid}`, "Set a temporary password of at least 8 characters.");
+  if (member.user_id && password && password.length < 8) err(`/admin/crm/team/${mid}`, "New password must be at least 8 characters (or leave blank to keep the old one).");
+  const clash = (await query<{ id: number; role: string }>("SELECT id, role FROM users WHERE email = ?", [email]))[0];
+  if (clash && clash.id !== member.user_id)
+    err(`/admin/crm/team/${mid}`, "This email already has an account. Use a different email for the team login.");
+  let userId = member.user_id;
+  if (!userId) {
+    const r = await run("INSERT INTO users (email, password_hash, full_name, phone, role) VALUES (?, ?, ?, ?, 'team')",
+      [email, await hashPassword(password), member.name, member.phone]);
+    userId = r.insertId;
+  } else if (password) {
+    await run("UPDATE users SET email = ?, password_hash = ? WHERE id = ? AND role = 'team'",
+      [email, await hashPassword(password), userId]);
+    await run("DELETE FROM sessions WHERE user_id = ?", [userId]); // force re-login with new password
+  } else {
+    await run("UPDATE users SET email = ? WHERE id = ? AND role = 'team'", [email, userId]);
+  }
+  await run("UPDATE crm_team_members SET user_id = ?, permissions = ?, email = COALESCE(email, ?) WHERE id = ?",
+    [userId, perms.join(","), email, mid]);
+  back(`/admin/crm/team/${mid}`, "msg=" + encodeURIComponent("Login saved. Share the email and temporary password with the member."));
+}
+// Disable a member's login: member goes inactive (blocks CRM) and sessions end.
+export async function disableTeamLogin(fd: FormData) {
+  await requireAdmin();
+  const mid = id(fd, "member_id");
+  const schema = await ensureTeamSchema();
+  if (schema.ok && mid) {
+    const m = (await query<{ user_id: number | null }>("SELECT user_id FROM crm_team_members WHERE id = ?", [mid]))[0];
+    await run("UPDATE crm_team_members SET status = 'inactive' WHERE id = ?", [mid]);
+    if (m?.user_id) await run("DELETE FROM sessions WHERE user_id = ?", [m.user_id]);
+  }
+  back(mid ? `/admin/crm/team/${mid}` : "/admin/crm/team", "msg=" + encodeURIComponent("Login disabled. Set the member back to Active to allow login again."));
 }

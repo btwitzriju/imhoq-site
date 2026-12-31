@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
 import { query } from "@/lib/db";
 import { PROJECT_STATUSES, SERVICES, inr, num, dateStr } from "@/lib/crm";
 import { saveProjectCrm, addProjectTask, toggleProjectTask, deleteProjectTask } from "@/lib/crm-actions";
@@ -6,6 +7,7 @@ import { CrmShell, Badge, Field, Options, inputCls, smallBtn } from "@/component
 export const dynamic = "force-dynamic";
 
 export default async function ProjectDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; err?: string }> }) {
+  const access = await requireCrm('projects');
   const { id } = await params;
   const sp = await searchParams;
   const pid = Number(id);
@@ -37,10 +39,10 @@ export default async function ProjectDetail({ params, searchParams }: { params: 
             </form>
             <span className={t.is_done ? "line-through" : "font-semibold text-(--crm-ink)"}>{t.title}</span>
             {t.due_on && <span className="text-xs">due {dateStr(t.due_on)}</span>}
-            <form action={deleteProjectTask} className="ml-auto">
+            {access.isAdmin && (<form action={deleteProjectTask} className="ml-auto">
               <input type="hidden" name="id" value={t.id} /><input type="hidden" name="project_id" value={pid} />
               <button className="text-xs underline">Delete</button>
-            </form>
+            </form>)}
           </li>
         ))}
       </ul>

@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
 export const dynamic = "force-dynamic";
 
 export default async function Clients() {
+  await requireAdmin();
   const rows = await query<{ id: number; full_name: string; email: string; phone: string | null; projects: number; files: number }>(
     "SELECT u.id, u.full_name, u.email, u.phone, (SELECT COUNT(*) FROM client_projects p WHERE p.user_id = u.id) AS projects, (SELECT COUNT(*) FROM client_files f WHERE f.user_id = u.id) AS files FROM users u WHERE u.role = 'client' ORDER BY u.id DESC LIMIT 200");
   return (

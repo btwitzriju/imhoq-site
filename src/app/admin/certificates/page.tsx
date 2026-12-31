@@ -1,9 +1,11 @@
 import { query } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth";
 import { decideCertificate } from "@/lib/admin-student-actions";
 export const dynamic = "force-dynamic";
 
 type C = { id: number; certificate_no: string | null; student_name: string; course_title: string; status: string; requested_at: string; email: string; student_no: string | null };
 export default async function Certificates() {
+  await requireAdmin();
   const rows = await query<C>("SELECT c.id, c.certificate_no, c.student_name, c.course_title, c.status, c.requested_at, u.email, u.student_no FROM certificates c JOIN users u ON u.id = c.user_id ORDER BY (c.status = 'pending') DESC, c.id DESC LIMIT 200");
   return (
     <div className="mx-auto max-w-6xl px-6 py-10">

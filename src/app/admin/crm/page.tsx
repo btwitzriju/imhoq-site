@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { query } from "@/lib/db";
+import { requireCrm } from "@/lib/crm-access";
 import { inr, num, dateStr, label, LEAD_STATUSES, waChat } from "@/lib/crm";
 import { CrmShell, Stat, Badge, Empty, Avatar, waBtn } from "@/components/crm-ui";
 export const metadata = { title: "CRM | ImHoq" };
@@ -7,8 +8,11 @@ export const dynamic = "force-dynamic";
 
 const one = async (sql: string) => num((await query<{ v: number }>(sql))[0]?.v);
 
-export default async function CrmDashboard({ searchParams }: { searchParams: Promise<{ saved?: string; err?: string }> }) {
+export default async function CrmDashboard({ searchParams }: { searchParams: Promise<{ saved?: string; err?: string; denied?: string }> }) {
   const sp = await searchParams;
+  const access = await requireCrm();
+  const can = access.can;
+  const showMoney = access.isAdmin || can("reports");
   let body: React.ReactNode;
   try {
     const [followToday, followOverdue, dueAmount, newLeadsToday, monthIncome,
@@ -63,16 +67,16 @@ export default async function CrmDashboard({ searchParams }: { searchParams: Pro
     body = (
       <>
         <nav aria-label="Quick actions" className="no-print mt-6 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-          {[
-            ["+ New Invoice", "/admin/crm/invoices?new=1"],
-            ["+ New Quotation", "/admin/crm/quotations?new=1"],
-            ["+ New Lead", "/admin/crm/leads?new=1"],
-            ["+ New Customer", "/admin/crm/customers?new=1"],
-          ].map(([l, href]) => (
+          {([
+            ["+ New Invoice", "/admin/crm/invoices?new=1", "invoices"],
+            ["+ New Quotation", "/admin/crm/quotations?new=1", "quotations"],
+            ["+ New Lead", "/admin/crm/leads?new=1", "leads"],
+            ["+ New Customer", "/admin/crm/customers?new=1", "customers"],
+          ] as const).filter(([, , perm]) => can(perm)).map(([l, href]) => (
             <Link key={href} href={href} className="btn btn-primary justify-center !py-3 text-center">{l}</Link>
           ))}
         </nav>
-        <section className="crm-card mt-4">
+        {showMoney && (<section className="crm-card mt-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-extrabold text-(--crm-ink)">Total Hisab</h2>
             <Link href="/admin/crm/reports" className="text-sm font-bold text-(--crm-accent)">Full report</Link>
@@ -91,20 +95,20 @@ export default async function CrmDashboard({ searchParams }: { searchParams: Pro
             <Stat label="Active projects" value={String(activeProjects)} href="/admin/crm/projects" />
             <Stat label="Quotation pending" value={inr(quotePending)} href="/admin/crm/quotations" />
           </div>
-        </section>
+        </section>)}
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Stat tone="dark" label="Follow-ups due" value={String(followToday + followOverdue)} href="/admin/crm/followups" />
-          <Stat tone="warn" label="Payment due" value={inr(dueAmount)} href="/admin/crm/invoices" />
+          {showMoney && <Stat tone="warn" label="Payment due" value={inr(dueAmount)} href="/admin/crm/invoices" />}
           <Stat label="New leads today" value={String(newLeadsToday)} href="/admin/crm/leads?status=new" />
-          <Stat tone="accent" label="Income this month" value={inr(monthIncome)} href="/admin/crm/payments" />
+          {showMoney && <Stat tone="accent" label="Income this month" value={inr(monthIncome)} href="/admin/crm/payments" />}
         </div>
 
         <div className="mt-3 grid grid-cols-3 gap-3">
-          {[
-            ["Customers", customers, "/admin/crm/customers"],
-            ["Students", activeStudents, "/admin/students"],
-            ["Team", teamMembers, "/admin/crm/team"],
-          ].map(([l, v, href]) => (
+          {([
+            ["Customers", customers, "/admin/crm/customers", can("customers")],
+            ["Students", activeStudents, "/admin/students", access.isAdmin],
+            ["Team", teamMembers, "/admin/crm/team", access.isAdmin],
+          ] as const).filter(([, , , show]) => show).map(([l, v, href]) => (
             <Link key={l as string} href={href as string} className="crm-card block text-center hover:bg-(--crm-surface2)">
               <div className="crm-num text-2xl font-extrabold text-(--crm-ink)">{v as number}</div>
               <div className="text-[11px] font-bold uppercase tracking-wider text-(--crm-dim)">{l as string}</div>
@@ -116,7 +120,7 @@ export default async function CrmDashboard({ searchParams }: { searchParams: Pro
         </div>
 
         <div className="mt-6 grid gap-3 lg:grid-cols-2">
-          <section className="crm-card">
+          {can("followups") && (<section className="crm-card">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-extrabold text-(--crm-ink)">Today&apos;s follow-ups</h2>
               <Link href="/admin/crm/followups" className="text-sm font-bold text-(--crm-accent)">View all</Link>
@@ -138,9 +142,9 @@ export default async function CrmDashboard({ searchParams }: { searchParams: Pro
                 })}
               </ul>
             ) : <Empty>No follow-ups due. Add one from a lead or customer.</Empty>}
-          </section>
+          </section>)}
 
-          <section className="crm-card">
+          {can("leads") && (<section className="crm-card">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-extrabold text-(--crm-ink)">Lead pipeline</h2>
               <Link href="/admin/crm/leads" className="text-sm font-bold text-(--crm-accent)">View all</Link>
@@ -161,9 +165,9 @@ export default async function CrmDashboard({ searchParams }: { searchParams: Pro
                 );
               })}
             </div>
-          </section>
+          </section>)}
 
-          <section className="crm-card">
+          {can("invoices") && (<section className="crm-card">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-extrabold text-(--crm-ink)">Overdue invoices</h2>
               <Link href="/admin/crm/invoices" className="text-sm font-bold text-(--crm-accent)">View all</Link>
@@ -185,9 +189,9 @@ export default async function CrmDashboard({ searchParams }: { searchParams: Pro
                 ))}
               </ul>
             ) : <Empty>Nothing overdue. </Empty>}
-          </section>
+          </section>)}
 
-          <section className="crm-card">
+          {can("renewals") && (<section className="crm-card">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-extrabold text-(--crm-ink)">Renewals in 30 days{renewSoon ? ` (${renewSoon})` : ""}</h2>
               <Link href="/admin/crm/renewals" className="text-sm font-bold text-(--crm-accent)">View all</Link>
@@ -206,7 +210,7 @@ export default async function CrmDashboard({ searchParams }: { searchParams: Pro
                 ))}
               </ul>
             ) : <Empty>No renewals coming up in the next 30 days.</Empty>}
-          </section>
+          </section>)}
         </div>
       </>
     );
@@ -218,5 +222,5 @@ export default async function CrmDashboard({ searchParams }: { searchParams: Pro
       </div>
     );
   }
-  return <CrmShell title="Dashboard" subtitle="Leads, customers, students, team and payments — imhoq.com/crm" saved={sp.saved} err={sp.err}>{body}</CrmShell>;
+  return <CrmShell title="Dashboard" subtitle="Leads, customers, students, team and payments — imhoq.com/crm" saved={sp.saved} err={sp.err ?? (sp.denied ? "Ei section-e tomar access nei. Admin-ke bolo permission dite." : undefined)}>{body}</CrmShell>;
 }

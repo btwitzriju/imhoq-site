@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
 import { query } from "@/lib/db";
 import { PROJECT_STATUSES, SERVICES, inr, dateStr } from "@/lib/crm";
 import { saveProjectCrm, deleteProjectCrm } from "@/lib/crm-actions";
@@ -7,6 +8,7 @@ import { CrmShell, Badge, Field, Options, Table, td, tr, inputCls, smallBtn } fr
 export const dynamic = "force-dynamic";
 
 export default async function Projects({ searchParams }: { searchParams: Promise<{ saved?: string; err?: string }> }) {
+  const access = await requireCrm('projects');
   const sp = await searchParams;
   const rows = await query<{ id: number; name: string; service: string | null; status: string; deadline: string | null; value: number; customer: string | null; assignee: string | null; done: number; tasks: number }>(
     `SELECT p.id, p.name, p.service, p.status, p.deadline, p.value, c.name AS customer, m.name AS assignee,
@@ -59,7 +61,7 @@ export default async function Projects({ searchParams }: { searchParams: Promise
             <td className={td}>
               <div className="flex flex-wrap gap-1">
                 <Link href={`/admin/crm/projects/${p.id}`} className={smallBtn}>Open</Link>
-                <form action={deleteProjectCrm}><input type="hidden" name="id" value={p.id} /><ConfirmButton message="Delete this project?" className="text-xs underline">Delete</ConfirmButton></form>
+                {access.isAdmin && (<form action={deleteProjectCrm}><input type="hidden" name="id" value={p.id} /><ConfirmButton message="Delete this project?" className="text-xs underline">Delete</ConfirmButton></form>)}
               </div>
             </td>
           </tr>

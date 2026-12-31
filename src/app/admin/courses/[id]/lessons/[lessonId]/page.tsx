@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAdmin } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import { query } from "@/lib/db";
 import { ConfirmButton } from "@/components/confirm-button";
@@ -8,6 +9,7 @@ export const dynamic = "force-dynamic";
 const input = "mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-ink";
 
 export default async function AdminLesson({ params, searchParams }: { params: Promise<{ id: string; lessonId: string }>; searchParams: Promise<{ saved?: string; err?: string }> }) {
+  await requireAdmin();
   const { id, lessonId } = await params;
   const q = await searchParams;
   const cid = Number(id) || 0, lid = Number(lessonId) || 0;

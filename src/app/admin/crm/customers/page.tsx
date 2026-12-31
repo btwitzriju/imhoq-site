@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
 import { query } from "@/lib/db";
 import { inr, num, waChat } from "@/lib/crm";
 import { saveCustomer, deleteCustomer } from "@/lib/crm-actions";
@@ -9,6 +10,7 @@ export const dynamic = "force-dynamic";
 type Cust = { id: number; name: string; business_name: string | null; phone: string | null; email: string | null; city: string | null; billed: number; paid: number; user_id: number | null };
 
 export default async function Customers({ searchParams }: { searchParams: Promise<{ q?: string; new?: string; saved?: string; err?: string }> }) {
+  const access = await requireCrm('customers');
   const sp = await searchParams;
   const q = (sp.q ?? "").trim().slice(0, 60);
   const like = `%${q}%`;
@@ -67,7 +69,7 @@ export default async function Customers({ searchParams }: { searchParams: Promis
               <td className={td}>
                 <div className="flex flex-wrap gap-1">
                   <Link href={`/admin/crm/customers/${c.id}`} className={smallBtn}>Open</Link>
-                  <form action={deleteCustomer}><input type="hidden" name="id" value={c.id} /><ConfirmButton message="Delete this customer and their invoices?" className="text-xs underline">Delete</ConfirmButton></form>
+                  {access.isAdmin && (<form action={deleteCustomer}><input type="hidden" name="id" value={c.id} /><ConfirmButton message="Delete this customer and their invoices?" className="text-xs underline">Delete</ConfirmButton></form>)}
                 </div>
               </td>
             </tr>

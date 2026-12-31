@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
 import { FIELDS, getSettings } from "@/lib/settings";
 import { saveSettings } from "@/lib/admin-actions";
 import { PAGE_SLUGS } from "@/lib/pages";
@@ -26,6 +27,7 @@ const CRUD_LINKS: [string, string, string][] = [
 ];
 
 export default async function CrmSettings({ searchParams }: { searchParams: Promise<{ saved?: string; err?: string }> }) {
+  await requireCrmAdmin();
   const sp = await searchParams;
   const s = await getSettings();
   const sections = [...new Set(FIELDS.map((f) => f.section))];

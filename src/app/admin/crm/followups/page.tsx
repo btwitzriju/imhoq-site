@@ -1,4 +1,5 @@
 import { query } from "@/lib/db";
+import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
 import { FOLLOWUP_TYPES, dateStr, waChat, label } from "@/lib/crm";
 import { saveFollowup, doneFollowup, deleteFollowup } from "@/lib/crm-actions";
 import { ConfirmButton } from "@/components/confirm-button";
@@ -11,6 +12,7 @@ type Row = {
 };
 
 export default async function Followups({ searchParams }: { searchParams: Promise<{ saved?: string; err?: string }> }) {
+  const access = await requireCrm('followups');
   const sp = await searchParams;
   const rows = await query<Row>(
     `SELECT f.id, f.type, f.due_on, f.status, f.notes, f.result_note,
@@ -110,7 +112,7 @@ export default async function Followups({ searchParams }: { searchParams: Promis
                             <button className={smallBtn}>Done</button>
                           </form>
                         )}
-                        <form action={deleteFollowup}><input type="hidden" name="id" value={f.id} /><ConfirmButton message="Delete this follow-up?" className="text-xs underline">Delete</ConfirmButton></form>
+                        {access.isAdmin && (<form action={deleteFollowup}><input type="hidden" name="id" value={f.id} /><ConfirmButton message="Delete this follow-up?" className="text-xs underline">Delete</ConfirmButton></form>)}
                       </div>
                     </td>
                   </tr>

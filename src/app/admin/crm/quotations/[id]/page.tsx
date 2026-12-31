@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { requireCrm, requireCrmAdmin } from "@/lib/crm-access";
 import { query } from "@/lib/db";
 import { QUOTE_STATUSES, dateStr, num, type Item } from "@/lib/crm";
 import { saveQuotation, quotationToInvoice } from "@/lib/crm-actions";
@@ -9,6 +10,7 @@ import { CrmItemEditor } from "@/components/crm-item-editor";
 export const dynamic = "force-dynamic";
 
 export default async function QuotationDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; err?: string }> }) {
+  await requireCrm('quotations');
   const { id } = await params;
   const sp = await searchParams;
   const qid = Number(id);
