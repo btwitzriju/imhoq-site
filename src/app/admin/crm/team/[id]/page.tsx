@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GeneratePasswordButton } from "@/components/generate-password";
 import { requireCrmAdmin, ensureTeamSchema, CRM_PERMISSIONS, DEFAULT_TEAM_PERMISSIONS, parsePermissions } from "@/lib/crm-access";
 import { notFound } from "next/navigation";
 import { query } from "@/lib/db";
@@ -63,6 +64,7 @@ export default async function TeamMemberDetail({ params, searchParams }: { param
               <Field label="Login email *"><input name="login_email" type="email" required defaultValue={loginUser?.email ?? s("email")} className={inputCls} /></Field>
               <Field label={loginUser ? "New password (blank = old password thakbe)" : "Temporary password * (min 8)"}>
                 <input name="login_password" type="text" autoComplete="off" minLength={loginUser ? undefined : 8} placeholder="Member-ke eta diye dao" className={inputCls} />
+                <GeneratePasswordButton />
               </Field>
               <fieldset className="md:col-span-2">
                 <legend className="text-xs font-bold uppercase tracking-wide text-(--crm-dim)">Kon kon section dekhte parbe</legend>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
-import { reviewPayment, setLeadStatus, deleteLead, seedStarter } from "@/lib/actions";
+import { reviewPayment, seedStarter } from "@/lib/actions";
 import { ConfirmButton } from "@/components/confirm-button";
 export const metadata = { title: "Admin | ImHoq" };
 export const dynamic = "force-dynamic";
@@ -12,8 +12,7 @@ const when = (d: string) => new Date(d).toLocaleString("en-IN");
 
 export default async function Admin() {
   await requireAdmin();
-  const [leads, pays, courseCount] = await Promise.all([
-    query<Lead>("SELECT id, name, email, phone, source, interest, message, status, notes, created_at FROM leads ORDER BY id DESC LIMIT 100"),
+  const [pays, courseCount] = await Promise.all([
     query<Pay>("SELECT id, kind, item_title, amount_inr, payer_name, payer_phone, utr, status, created_at FROM payment_submissions ORDER BY (status = 'pending') DESC, id DESC LIMIT 100"),
     query<{ n: number }>("SELECT COUNT(*) AS n FROM courses"),
   ]);
@@ -42,20 +41,11 @@ export default async function Admin() {
                 <button name="decision" value="reject" className="btn !px-3 !py-1 text-xs">Reject</button></form>)}</td>
           </tr>))}
         </tbody></table>{!pays.length && <p className="mt-3">No payments yet.</p>}</div>
-      <div className="mt-12 flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-bold text-ink">Leads</h2><div className="flex gap-2"><a href="/admin/export/leads" className="btn !px-4 !py-1.5 text-sm">Download leads (CSV)</a><a href="/admin/export/students" className="btn !px-4 !py-1.5 text-sm">Download students (CSV)</a></div></div>
-      <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[720px] text-left text-sm">
-        <thead><tr className="border-b border-line text-ink"><th className="py-2">When</th><th>Name</th><th>Phone</th><th>Email</th><th>From</th><th>Status</th></tr></thead>
-        <tbody>{leads.map((l) => (
-          <tr key={l.id} className="border-b border-line align-top">
-            <td className="py-2">{when(l.created_at)}</td><td>{l.name}{l.interest && <><br /><span className="text-xs">{l.interest}</span></>}{l.message && <><br /><span className="text-xs">{l.message}</span></>}</td>
-            <td><a href={`tel:${l.phone}`} className="underline">{l.phone}</a></td><td>{l.email}</td><td>{l.source}</td>
-            <td><form action={setLeadStatus} className="flex flex-wrap gap-2"><input type="hidden" name="id" value={l.id} />
-              <input name="notes" defaultValue={l.notes ?? ""} placeholder="Note" aria-label="Note" className="w-40 rounded border border-line px-2 py-1" />
-              <select name="status" defaultValue={l.status} className="rounded border border-line px-2 py-1">{["new", "contacted", "interested", "meeting", "proposal_sent", "negotiation", "won", "lost"].map((s) => <option key={s}>{s}</option>)}</select>
-              <button className="btn !px-3 !py-1 text-xs">Save</button></form>
-              <form action={deleteLead} className="mt-1"><input type="hidden" name="id" value={l.id} /><ConfirmButton message="Delete this lead?" className="text-xs underline">Delete</ConfirmButton></form></td>
-          </tr>))}
-        </tbody></table>{!leads.length && <p className="mt-3">No leads yet.</p>}</div>
+      <div className="mt-12 rounded-2xl border border-line p-5">
+        <h2 className="font-display text-2xl font-bold text-ink">imhoq CRM</h2>
+        <p className="mt-1 text-sm text-ink/70">Leads, customers, invoices, team — sob CRM data CRM-ei thake, ei website admin-e na.</p>
+        <Link href="/admin/crm" className="btn btn-primary mt-3">Open CRM (imhoq.com/crm)</Link>
+      </div>
     </div>
   );
 }
