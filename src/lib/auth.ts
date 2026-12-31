@@ -23,10 +23,10 @@ export function tooManyAttempts(key: string, max: number, windowMs = 15 * 60_000
   return recent.length > max;
 }
 
-export async function createSession(userId: number) {
+export async function createSession(userId: number, days: number = DAYS) {
   const token = randomBytes(32).toString("hex");
-  await run("INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? DAY))", [sha(token), userId, DAYS]);
-  (await cookies()).set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: DAYS * 86400 });
+  await run("INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? DAY))", [sha(token), userId, days]);
+  (await cookies()).set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: days * 86400 });
 }
 
 export async function destroySession() {

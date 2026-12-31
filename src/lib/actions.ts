@@ -71,7 +71,7 @@ export async function login(_p: FormState, fd: FormData): Promise<FormState> {
   try {
     const u = (await query<{ id: number; password_hash: string; role: string }>("SELECT id, password_hash, role FROM users WHERE email = ?", [email]))[0];
     if (u && (await checkPassword(password, u.password_hash))) {
-      await createSession(u.id);
+      await createSession(u.id, u.role === "admin" || u.role === "team" ? 1 : 30); // CRM login: 1 day; students/clients: 30 days
       ok = true;
       target = u.role === "admin" ? "/admin/crm" : u.role === "team" ? "/admin/crm" : u.role === "client" ? "/client" : "/dreamcatcher/account";
       const next = text(fd, "next", 200);

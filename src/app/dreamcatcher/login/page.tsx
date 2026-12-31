@@ -9,7 +9,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
   return (
     <div className="mx-auto max-w-md px-6 py-16">
       <h1 className="font-display text-3xl font-bold text-ink">{crm ? "imhoq CRM Login" : "Student Login"}</h1>
-      {crm && <p className="mt-2 text-sm text-ink/70">Login korlei soja CRM khule jabe. Ekbar login korle 30 din mone thakbe.</p>}
+      {crm && <p className="mt-2 text-sm text-ink/70">Login korlei soja CRM khule jabe. Login 1 din mone thakbe, tarpor abar login korte hobe.</p>}
       <LoginForm reset={reset === "1"} next={crm ? next : undefined} />
     </div>
   );
