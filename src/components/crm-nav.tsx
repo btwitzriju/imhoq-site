@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { logout } from "@/lib/actions";
+import { logoutCrm } from "@/lib/actions";
 
 // Lucide-style inline icons (stroke, 24 viewBox) — no extra dependency.
 const paths: Record<string, string> = {
@@ -94,7 +94,7 @@ export function CrmNav({ followDue = 0, teamOverdue = 0, messagesUnread = 0, isA
             </Link>
           )}
           {isAdmin && <Link href="/admin" className="mt-3 block text-center text-xs font-semibold text-white/50 hover:text-white">← Website admin</Link>}
-          <form action={logout} className="mt-3">
+          <form action={logoutCrm} className="mt-3">
             <button className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/25 px-4 py-2.5 text-sm font-bold text-white hover:bg-white/10">
               <Icon name="logout" size={18} /> Log out
             </button>
@@ -123,7 +123,7 @@ export function CrmNav({ followDue = 0, teamOverdue = 0, messagesUnread = 0, isA
                 <Icon name="dashboard" size={22} /> Admin
               </Link>
             )}
-            <form action={logout}>
+            <form action={logoutCrm}>
               <button className="flex w-full flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-[11px] font-semibold text-(--crm-danger)">
                 <Icon name="logout" size={22} /> Log out
               </button>
