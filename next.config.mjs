@@ -2,6 +2,12 @@
 const nextConfig = {
   // Admin uploads (images and PDFs up to 5 MB) go through server actions.
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
+  async redirects() {
+    return [
+      { source: "/crm", destination: "/admin/crm", permanent: false },
+      { source: "/crm/:path*", destination: "/admin/crm/:path*", permanent: false },
+    ];
+  },
   async headers() {
     return [{
       source: "/(.*)",
